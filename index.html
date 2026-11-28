@@ -19,8 +19,9 @@
 <body>
   <div class="app">
 
-    <!-- ===== Menu latéral permanent ===== -->
-    <aside class="sidebar">
+    <!-- ===== Menu latéral : toujours visible sur grand écran,
+         « tiroir » ouvert par le bouton ☰ sur petit écran (< 900 px) ===== -->
+    <aside class="sidebar" id="sidebar">
       <button class="logo" id="logo" title="Accueil">
         <svg viewBox="0 0 40 40" class="logo-svg" aria-hidden="true">
           <path d="M26 6a14 14 0 1 0 8 25A12 12 0 0 1 26 6z" fill="#e3c9a8"/>
@@ -51,8 +52,16 @@
     </aside>
 
     <!-- ===== Zone principale ===== -->
+    <!-- Voile sombre derrière le tiroir (petit écran) : un clic dessus referme le menu -->
+    <div id="voile-menu" class="voile-menu" hidden></div>
+
     <div class="principal">
       <header class="topbar">
+        <!-- Bouton ☰ : visible uniquement sur petit écran -->
+        <button type="button" id="btn-menu" class="btn-menu" aria-label="Ouvrir le menu"
+                aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" class="icone" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <div class="recherche">
           <svg viewBox="0 0 24 24" class="icone recherche-icone" aria-hidden="true">
             <circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>

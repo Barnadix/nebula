@@ -708,15 +708,59 @@ button.tag:hover { filter: brightness(1.15); }
 /* ======================================================
    Écrans étroits (tablette / téléphone)
    ====================================================== */
+/* Bouton ☰ : caché sur grand écran (le menu y est toujours visible) */
+.btn-menu {
+  display: none;
+  width: 44px; height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  background: var(--fond-carte);
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  color: var(--texte);
+}
+.btn-menu:hover { background: var(--fond-carte-2); }
+.btn-menu .icone { width: 22px; height: 22px; }
+
+/* Voile sombre derrière le tiroir */
+.voile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: rgba(20, 16, 13, 0.55);
+  backdrop-filter: blur(2px);
+  animation: fondu 0.2s ease;
+}
+@keyframes fondu { from { opacity: 0; } }
+
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
+
+  /* Le menu devient un « tiroir » : rangé hors de l'écran à gauche… */
   .sidebar {
-    position: static;
-    height: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--bord);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 20;
+    width: min(300px, 85vw);
+    height: 100dvh;
+    transform: translateX(-100%);
+    visibility: hidden;          /* inaccessible au clavier quand il est fermé */
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
   }
-  .topbar { padding: 0.8rem 1rem; }
+  /* … et il glisse à sa place quand on l'ouvre */
+  body.menu-ouvert .sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.25s ease;
+  }
+  body.menu-ouvert { overflow: hidden; } /* la page derrière ne défile plus */
+
+  .btn-menu { display: grid; }
+  .topbar { padding: 0.7rem 1rem; gap: 0.6rem; }
+  .recherche { min-width: 0; }                   /* le champ peut rétrécir */
+  #recherche { padding-right: 1rem; }            /* « Ctrl K » est caché ici */
+  .btn-lune { width: 44px; height: 44px; }
   main { padding: 1.4rem 1rem 3rem; }
   .fiche { grid-template-columns: 1fr; }
   .grande-image { max-width: 260px; }

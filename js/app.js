@@ -401,4 +401,72 @@ async function demarrer() {
   demarrerSynchro();      // synchro.js : récupère les nouveautés de l'autre appareil
 }
 
+// ======================================================
+//  Menu sur petit écran : le « tiroir »
+// ======================================================
+// Sous 900 px, le menu est rangé hors de l'écran ; le bouton ☰ le fait
+// glisser. Il se referme : clic sur le voile, glissement vers la gauche,
+// touche Échap, ou dès qu'on a choisi une page.
+// Sur grand écran, ces fonctions ne font rien (le menu est toujours visible).
+const ecranEtroit = window.matchMedia("(max-width: 900px)");
+const btnMenu = document.getElementById("btn-menu");
+const voileMenu = document.getElementById("voile-menu");
+const sidebar = document.getElementById("sidebar");
+const menuOuvert = () => document.body.classList.contains("menu-ouvert");
+
+function ouvrirMenuMobile() {
+  if (!ecranEtroit.matches || menuOuvert()) return;
+  document.body.classList.add("menu-ouvert");
+  voileMenu.hidden = false;
+  btnMenu.setAttribute("aria-expanded", "true");
+  btnMenu.setAttribute("aria-label", "Fermer le menu");
+  // Le focus va dans le menu (utile au clavier), après le début de l'animation
+  setTimeout(() => sidebar.querySelector(".menu-titre")?.focus({ preventScroll: true }), 50);
+}
+
+function fermerMenuMobile({ rendreFocus = false } = {}) {
+  if (!menuOuvert()) return;
+  document.body.classList.remove("menu-ouvert");
+  voileMenu.hidden = true;
+  btnMenu.setAttribute("aria-expanded", "false");
+  btnMenu.setAttribute("aria-label", "Ouvrir le menu");
+  if (rendreFocus) btnMenu.focus();
+}
+
+btnMenu.addEventListener("click", () => (menuOuvert() ? fermerMenuMobile() : ouvrirMenuMobile()));
+voileMenu.addEventListener("click", () => fermerMenuMobile());
+
+// Une page choisie (entrée du menu, logo) → le tiroir se referme.
+// Un clic sur un TITRE de groupe (déplier / replier) le laisse ouvert.
+sidebar.addEventListener("click", (e) => {
+  if (e.target.closest(".sous-menu-item, #logo")) fermerMenuMobile();
+});
+
+// Échap → fermer (sauf si une fenêtre de formulaire est ouverte : elle passe avant)
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && menuOuvert() && !document.querySelector("dialog[open]")) {
+    fermerMenuMobile({ rendreFocus: true });
+  }
+});
+
+// On agrandit la fenêtre (ou on tourne la tablette) au-delà de 900 px → on range l'état « ouvert »
+ecranEtroit.addEventListener("change", () => fermerMenuMobile());
+
+// Glisser le doigt vers la gauche sur le tiroir → il se referme.
+// (Pas d'ouverture par glissement depuis le bord : Android utilise déjà ce
+// geste pour « Retour ». Le bouton ☰ est plus fiable.)
+let departToucher = null;
+sidebar.addEventListener("touchstart", (e) => {
+  const t = e.touches[0];
+  departToucher = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+sidebar.addEventListener("touchend", (e) => {
+  if (!departToucher) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - departToucher.x;
+  const dy = Math.abs(t.clientY - departToucher.y);
+  departToucher = null;
+  if (dx < -60 && dy < 50) fermerMenuMobile(); // geste franchement horizontal vers la gauche
+}, { passive: true });
+
 demarrer();
