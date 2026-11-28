@@ -12,11 +12,20 @@
 // Avantage : chaque mise à jour publiée est vue tout de suite, sans
 // devoir changer de numéro de version à chaque modification.
 //
+// ⚠ « Le réseau » doit vraiment être le serveur : GitHub Pages autorise le
+// navigateur à garder chaque fichier 10 min (max-age=600). Sans précaution,
+// on peut recevoir un index.html neuf avec un style.css et un app.js anciens
+// (bug du 28.11.2026 : bouton ☰ affiché mais inactif). D'où cache: "no-cache" :
+// le navigateur DEMANDE au serveur si sa copie est encore bonne (réponse
+// « 304 inchangé » très légère) au lieu de la réutiliser les yeux fermés.
+//
 // ⚠ Ne concerne que les fichiers de l'app (même origine). Les données
-// restent dans IndexedDB ; les futurs échanges avec GitHub ne passent
-// pas par ce cache.
+// restent dans IndexedDB ; les échanges avec GitHub (api.github.com) ne
+// passent pas par ce cache.
 
-const CACHE = "nebula-v1";
+// Changer ce nom force le remplacement complet de la copie hors ligne.
+// v2 (28.11.2026) : on jette la v1, qui pouvait contenir des versions mélangées.
+const CACHE = "nebula-v2";
 
 // Fichiers mis en cache dès l'installation (l'app complète)
 const FICHIERS = [
@@ -41,9 +50,14 @@ const FICHIERS = [
   "icones/icone-maskable-512.png",
 ];
 
-// Installation : on remplit le cache
+// Installation : on remplit le cache avec des copies FRAÎCHES du serveur
+// (cache: "reload" = ignorer la mémoire du navigateur)
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FICHIERS)));
+  e.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      cache.addAll(FICHIERS.map((f) => new Request(f, { cache: "reload" })))
+    )
+  );
   self.skipWaiting(); // la nouvelle version prend la main sans attendre
 });
 
@@ -62,7 +76,10 @@ self.addEventListener("fetch", (e) => {
   if (requete.method !== "GET" || new URL(requete.url).origin !== self.location.origin) return;
 
   e.respondWith(
-    fetch(requete)
+    // no-cache : toujours vérifier auprès du serveur (voir l'explication en haut).
+    // On repart de l'adresse seule : une requête de navigation (« mode navigate »)
+    // ne peut pas être recopiée avec d'autres options.
+    fetch(requete.url, { cache: "no-cache", credentials: "same-origin" })
       .then((reponse) => {
         if (reponse.ok) {
           const copie = reponse.clone();
