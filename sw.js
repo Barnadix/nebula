@@ -27,6 +27,9 @@
 // v2 (28.11.2026) : on jette la v1, qui pouvait contenir des versions mélangées.
 const CACHE = "nebula-v2";
 
+// La liste des cartes de tarot (données pures) : sert à mettre leurs images en copie
+importScripts("js/tarot.js");
+
 // Fichiers mis en cache dès l'installation (l'app complète)
 const FICHIERS = [
   "./",
@@ -43,11 +46,16 @@ const FICHIERS = [
   "js/lune.js",
   "js/sauvegarde.js",
   "js/synchro.js",
+  "js/tarot.js",
+  "js/cartomancie.js",
+  "js/archives.js",
   "js/app.js",
   "icones/icone.svg",
   "icones/icone-192.png",
   "icones/icone-512.png",
   "icones/icone-maskable-512.png",
+  // Les 78 cartes de chaque jeu de tarot (≈ 4,4 Mo pour le Rider-Waite-Smith), pour les tirages hors ligne
+  ...Object.values(JEUX_TAROT).flatMap((jeu) => jeu.cartes.map((c) => c.image)),
 ];
 
 // Installation : on remplit le cache avec des copies FRAÎCHES du serveur

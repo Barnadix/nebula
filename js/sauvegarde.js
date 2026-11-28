@@ -11,9 +11,16 @@
 //
 // Format 1 : magasins + ordre des groupes.
 // Format 2 : + suppressions (pierres tombales) + date de l'ordre des groupes.
+// Format 3 : + tirages de cartomancie.
+//
+// ⚠ Pourquoi monter le numéro de format quand on ajoute un magasin ?
+// Une version plus ANCIENNE de l'app (ex. la tablette pas encore mise à jour)
+// ne connaît pas ce magasin : si elle acceptait le fichier, sa synchronisation
+// le réécrirait SANS les tirages. Avec format 3, elle refuse le fichier
+// (« version plus récente : mettez l'app à jour ») et n'écrit rien.
 
-const FORMAT_SAUVEGARDE = 2;
-const MAGASINS_SAUVEGARDES = ["categories", "objets", "rituels", "recettes"];
+const FORMAT_SAUVEGARDE = 3;
+const MAGASINS_SAUVEGARDES = ["categories", "objets", "rituels", "recettes", "tirages"];
 const CLE_DERNIER_EXPORT = "nebula.dernierExport";
 
 // --- Construire le contenu complet de la base ---------
@@ -111,7 +118,8 @@ async function importerFichier(fichier) {
   const ok = confirm(
     `Importer la sauvegarde du ${date} ?\n\n` +
     `• ${(m.objets ?? []).length} éléments · ${(m.rituels ?? []).length} rituels · ` +
-    `${(m.recettes ?? []).length} recettes · ${(m.categories ?? []).length} catégories\n\n` +
+    `${(m.recettes ?? []).length} recettes · ${(m.tirages ?? []).length} tirages · ` +
+    `${(m.categories ?? []).length} catégories\n\n` +
     "⚠ Toutes les données actuelles de cet appareil seront REMPLACÉES.\n" +
     "Conseil : cliquez d'abord sur « Exporter » pour garder une copie." +
     (synchroConfiguree() ? "\n\nSynchronisation active : les fiches plus récentes sur GitHub seront ensuite conservées." : "")

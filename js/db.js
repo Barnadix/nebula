@@ -8,6 +8,7 @@
 //   - rituels    : les fiches de rituels
 //   - recettes   : les fiches de recettes (depuis la version 2)
 //   - suppressions : les « pierres tombales » (depuis la version 3)
+//   - tirages    : les tirages de cartomancie (depuis la version 4)
 // Chaque enregistrement est un objet JavaScript identifié par son "id".
 //
 // SYNCHRONISATION (v3) :
@@ -18,7 +19,7 @@
 //     renvoie pas comme si elle était nouvelle).
 
 const DB_NOM = "nebula";
-const DB_VERSION = 3; // v1 : categories, objets, rituels · v2 : + recettes · v3 : + suppressions
+const DB_VERSION = 4; // v1 : categories, objets, rituels · v2 : + recettes · v3 : + suppressions · v4 : + tirages
 
 let db = null; // la connexion à la base, remplie par ouvrirBase()
 
@@ -58,6 +59,8 @@ function ouvrirBase() {
       if (!existe("recettes")) base.createObjectStore("recettes", { keyPath: "id" });
       // Clé "cle" = "objets:obj_123" (magasin + id)
       if (!existe("suppressions")) base.createObjectStore("suppressions", { keyPath: "cle" });
+      // v4 : tirages de cartomancie (on AJOUTE un magasin : le reste de la base n'est pas touché)
+      if (!existe("tirages")) base.createObjectStore("tirages", { keyPath: "id" });
       // Les fiches existantes n'ont pas encore de date : elles comptent comme
       // « très anciennes » (0). On ne les date PAS maintenant, sinon un appareil
       // mis à jour plus tard écraserait les modifications faites ailleurs.

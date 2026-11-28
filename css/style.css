@@ -708,6 +708,281 @@ button.tag:hover { filter: brightness(1.15); }
 /* ======================================================
    Écrans étroits (tablette / téléphone)
    ====================================================== */
+/* ======================================================
+   Cartomancie : page du tirage
+   ====================================================== */
+.message-tirage { min-height: 1.3em; margin: -0.8rem 0 1rem; color: var(--texte-doux); font-size: 0.9rem; }
+.message-tirage.ok { color: var(--accent); }
+.message-tirage.erreur { color: var(--danger); }
+
+.tirage-formulaire { max-width: 980px; }
+
+/* Les champs de la page (même allure que dans les fenêtres) */
+.champ-tirage { display: block; margin-bottom: 1.1rem; }
+.champ-titre {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+.champ-titre small { font-weight: normal; color: var(--texte-pale); }
+.champ-tirage input, .champ-tirage select, .champ-tirage textarea {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  color: var(--texte);
+  background: var(--fond-carte);
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.champ-tirage input:focus, .champ-tirage select:focus, .champ-tirage textarea:focus { border-color: var(--accent); }
+.champ-tirage textarea { resize: vertical; line-height: 1.6; }
+.aide-champ { display: block; margin-top: 0.3rem; font-size: 0.75rem; color: var(--texte-pale); }
+.champ-tirage input[type="datetime-local"] { color-scheme: dark; }
+
+.tirage-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1rem; }
+
+.tirage-intention { font-family: var(--police-titre); font-size: 1.15rem; }
+
+/* « L'Écho de l'Univers » : titre mis en valeur */
+.titre-echo .champ-titre {
+  font-family: var(--police-titre);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  letter-spacing: 0.01em;
+}
+.tirage-echo { min-height: 12rem; }
+
+/* --- Les cartes posées --- */
+.tirage-bloc { margin: 0 0 1.4rem; }
+.tirage-bloc-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.tirage-bloc-entete h2 { margin: 0; }
+.tirage-bloc-entete .btn { padding: 0.35rem 0.85rem; font-size: 0.85rem; }
+.tirage-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 1rem;
+}
+.position {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+.position-numero {
+  position: absolute;
+  top: -0.5rem; left: -0.4rem;
+  z-index: 1;
+  width: 1.7rem; height: 1.7rem;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #2f2822;
+  font-weight: 700;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.position-image {
+  width: 100%;
+  aspect-ratio: 300 / 518;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  background: var(--fond);
+}
+.position-image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+.position.renversee .position-image img { transform: rotate(180deg); }
+.position-nom { font-size: 0.82rem; line-height: 1.25; }
+.position-nom small { display: block; color: var(--danger); font-size: 0.72rem; }
+.position-outils { display: flex; gap: 0.2rem; }
+.position-outils .btn-icone { width: 28px; height: 28px; border-radius: 8px; }
+.position-outils .btn-icone .icone { width: 15px; height: 15px; }
+.position-outils .btn-icone:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.position-outils .btn-icone:last-child:hover { color: var(--danger); border-color: var(--danger); }
+.btn-icone:disabled { opacity: 0.3; cursor: default; }
+
+/* Emplacement vide « + Ajouter une carte » */
+.position-vide {
+  justify-content: center;
+  aspect-ratio: 300 / 518;
+  padding: 0.6rem;
+  background: none;
+  border: 2px dashed rgba(181, 207, 168, 0.35);
+  border-radius: 8px;
+  color: var(--accent);
+  transition: background 0.15s, border-color 0.15s;
+}
+.position-vide:hover { background: rgba(181, 207, 168, 0.08); border-color: var(--accent); }
+.position-vide .icone { width: 28px; height: 28px; }
+
+.tirage-pied { max-width: 980px; display: flex; justify-content: flex-end; margin-top: 1.4rem; }
+
+/* --- La matrice des cartes (fenêtre) --- */
+.dialogue-cartes { width: min(1000px, 96vw); padding: 0; }
+.choix-entete {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 1.2rem 1.4rem 0.9rem;
+  background: var(--fond-carte);
+  border-bottom: 1px solid var(--bord);
+}
+.choix-ligne { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.choix-ligne h2 { margin: 0; font-size: 1.4rem; }
+.choix-compteur { color: var(--accent); font-size: 0.88rem; }
+.choix-filtres { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.9rem 0 0.7rem; }
+.filtre {
+  padding: 0.3rem 0.85rem;
+  background: var(--fond);
+  font-size: 0.84rem;
+  color: var(--texte-doux);
+}
+.filtre.actif { background: var(--accent); border-color: var(--accent); color: #2f2822; font-weight: 600; }
+.choix-recherche {
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  color: var(--texte);
+  background: var(--fond);
+  border: 1px solid var(--bord);
+  border-radius: 999px;
+  outline: none;
+}
+.choix-recherche:focus { border-color: var(--accent); }
+.choix-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.8rem;
+  padding: 1.1rem 1.4rem;
+}
+.choix-carte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--texte-doux);
+  font-size: 0.74rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.choix-carte img {
+  width: 100%;
+  aspect-ratio: 300 / 518;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.choix-carte:hover:not(:disabled) img { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); }
+.choix-carte:hover:not(:disabled) { color: var(--texte); }
+.choix-carte:disabled { cursor: default; }
+.choix-carte:disabled img { opacity: 0.35; }
+.choix-carte.deja img { opacity: 0.3; filter: grayscale(0.6); }
+/* Carte posée : au survol, on montre qu'un clic la retire (pastille terracotta) */
+.choix-carte.deja:hover img { transform: none; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
+.choix-carte.deja:hover .choix-position { background: var(--danger); }
+.choix-position {
+  position: absolute;
+  top: 35%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2.2rem; height: 2.2rem;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #2f2822;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.choix-note { margin: 0; padding: 0 1.4rem 1.2rem; color: var(--texte-pale); font-size: 0.8rem; }
+
+/* ======================================================
+   Cartomancie : Archives et fiche d'un tirage
+   ====================================================== */
+.archives-filtres {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.archives-filtres input, .archives-filtres select {
+  padding: 0.6rem 0.9rem;
+  color: var(--texte);
+  background: var(--fond-carte);
+  border: 1px solid var(--bord);
+  border-radius: 999px;
+  outline: none;
+}
+.archives-filtres input:focus, .archives-filtres select:focus { border-color: var(--accent); }
+/* Dans une grille, un champ ne rétrécit pas sous la largeur de son texte le plus long :
+   min-width: 0 l'y autorise (sinon la liste déborde de l'écran sur téléphone) */
+.archives-filtres > * { min-width: 0; width: 100%; }
+
+/* Nuage de tags : tag + nombre de tirages */
+.archives-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.4rem; }
+.archives-tags .tag { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; padding: 0.2rem 0.7rem; }
+.archives-tags .tag small { opacity: 0.7; font-size: 0.72rem; }
+
+.archives-compte {
+  display: flex; align-items: center; gap: 0.8rem;
+  min-height: 2rem;
+  color: var(--texte-doux);
+  font-size: 0.88rem;
+}
+.archives-compte .btn { padding: 0.25rem 0.8rem; font-size: 0.82rem; }
+.archives-resultats .section-titre:first-of-type { margin-top: 0.8rem; }
+
+/* Carte d'un tirage (liste) : contenu empilé (la .carte de base est en ligne) */
+.carte-tirage { flex-direction: column; gap: 0.5rem; padding: 1.1rem 1.2rem; }
+.carte-tirage .carte-titre { font-family: var(--police-titre); font-size: 1.15rem; }
+.carte-tirage .carte-cat { margin-bottom: 0; }
+.mini-cartes { display: flex; gap: 0.3rem; flex-wrap: wrap; margin: 0.15rem 0 0.1rem; }
+.mini-carte {
+  width: 34px;
+  aspect-ratio: 300 / 518;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  background: var(--fond);
+}
+.mini-carte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mini-carte.renversee img { transform: rotate(180deg); }
+
+/* Fiche d'un tirage */
+.fiche-tirage { max-width: 980px; }
+.fiche-tirage h1 { margin: 0.1rem 0 0.4rem; font-size: 2.1rem; line-height: 1.2; }
+.fiche-tirage .sous-titre { margin-bottom: 0.7rem; }
+.fiche-tirage > .message-tirage { margin: 0 0 0.8rem; }
+.disposition-libre {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1.2rem;
+}
+.disposition figure { margin: 0; }
+.position-absente .position-image {
+  background: none;
+  border: 2px dashed var(--bord);
+  box-shadow: none;
+}
+.position-absente .position-nom { color: var(--texte-pale); font-style: italic; }
+.bloc-echo h2 { font-size: 1.3rem; }
+.bloc-echo p { line-height: 1.75; font-size: 1rem; }
+
 /* Bouton ☰ : caché sur grand écran (le menu y est toujours visible) */
 .btn-menu {
   display: none;
@@ -759,6 +1034,14 @@ button.tag:hover { filter: brightness(1.15); }
   .btn-menu { display: grid; }
   .topbar { padding: 0.7rem 1rem; gap: 0.6rem; }
   .recherche { min-width: 0; }                   /* le champ peut rétrécir */
+  .tirage-meta { grid-template-columns: 1fr; }   /* date, jeu, type l'un sous l'autre */
+  .archives-filtres { grid-template-columns: 1fr 1fr; }
+  .archives-recherche { grid-column: 1 / -1; }   /* la recherche sur toute la largeur */
+  .disposition-libre { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .fiche-tirage h1 { font-size: 1.7rem; }
+  .tirage-cartes { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .choix-grille { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); padding: 0.9rem; }
+  .choix-entete { padding: 1rem 0.9rem 0.8rem; }
   #recherche { padding-right: 1rem; }            /* « Ctrl K » est caché ici */
   .btn-lune { width: 44px; height: 44px; }
   main { padding: 1.4rem 1rem 3rem; }

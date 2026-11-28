@@ -8,6 +8,7 @@
 
 // --- État de l'application -----------------------------
 // vue   : "rituels" | "rituel" | "recettes" | "recette" | "inventaire" | "element" | "recherche"
+//         | "tirage" (créer / modifier un tirage) | "archives" | "tirageFiche" (cartomancie)
 // params: précisions sur la vue, ex. { categorieId: "cat_pierre" } ou { id: "obj_…" }
 const etat = { vue: null, params: {} };
 const historique = [];          // pile des vues précédentes (dernière en haut)
@@ -23,7 +24,22 @@ const VUES = {
   inventaire: "afficherInventaire",    // elements.js
   element: "afficherFicheElement",     // elements.js
   recherche: "afficherRecherche",      // recherche.js
+  tirage: "afficherEditeurTirage",     // cartomancie.js
+  archives: "afficherArchives",        // archives.js
+  tirageFiche: "afficherFicheTirage",  // archives.js
 };
+
+// Garde de sortie : une vue peut demander confirmation avant d'être quittée
+// (ex. modification d'un tirage non enregistrée). C'est une fonction qui
+// renvoie true (on peut partir) ou false (on reste). La vue la remet à
+// chaque affichage ; on l'efface dès qu'on a quitté la vue.
+let gardeSortie = null;
+
+function peutQuitterVue() {
+  if (gardeSortie && !gardeSortie()) return false;
+  gardeSortie = null;
+  return true;
+}
 
 // Appelle une fonction d'un autre fichier si elle existe déjà.
 // (Pratique pendant la construction : l'app tourne même s'il manque un fichier.)
@@ -39,6 +55,7 @@ const memeVue = (a, b) => a.vue === b.vue && JSON.stringify(a.params) === JSON.s
 // (utile pour la recherche : chaque lettre tapée ne doit pas créer un « retour »).
 function naviguer(vue, params = {}, { remplacer = false } = {}) {
   const nouvelle = { vue, params };
+  if (!memeVue(etat, nouvelle) && !peutQuitterVue()) return Promise.resolve(); // on reste
   if (etat.vue && !remplacer && !memeVue(etat, nouvelle)) {
     historique.push({ vue: etat.vue, params: etat.params });
     if (historique.length > HISTORIQUE_MAX) historique.shift();
@@ -53,6 +70,7 @@ function naviguer(vue, params = {}, { remplacer = false } = {}) {
 }
 
 function retour() {
+  if (!peutQuitterVue()) return Promise.resolve(); // on reste
   const precedente = historique.pop() ?? { vue: "rituels", params: {} };
   etat.vue = precedente.vue;
   etat.params = precedente.params;
@@ -99,7 +117,7 @@ const groupesOuverts = new Set();
 // Ordre des groupes (Rituels, Mes recettes, Inventaire), mémorisé dans le navigateur.
 // L'ordre des catégories, lui, est enregistré dans la base (champ "ordre").
 const CLE_ORDRE_GROUPES = "nebula.menu.ordreGroupes";
-const ORDRE_GROUPES_DEFAUT = ["rituels", "recettes", "inventaire"];
+const ORDRE_GROUPES_DEFAUT = ["rituels", "recettes", "cartomancie", "inventaire"];
 
 function lireOrdreGroupes() {
   try {
@@ -286,11 +304,12 @@ let numeroMenu = 0;
 // Reconstruit tout le menu à partir de la base (compteurs toujours à jour)
 async function construireMenu() {
   const numero = ++numeroMenu;
-  const [categories, objets, rituels, recettes] = await Promise.all([
+  const [categories, objets, rituels, recettes, tirages] = await Promise.all([
     lireTout("categories"),
     lireTout("objets"),
     lireTout("rituels"),
     lireTout("recettes"),
+    lireTout("tirages"),
   ]);
   if (numero !== numeroMenu) return; // une reconstruction plus récente est en cours
   trierCategories(categories);
@@ -323,6 +342,22 @@ async function construireMenu() {
         nomIcone: "plus",
         classe: "action",
         action: () => siDisponible("ouvrirFormulaireRecette", null),
+      }),
+    ]),
+    cartomancie: groupeMenu("cartomancie", "Cartomancie", "cartes", [
+      itemMenu({
+        texte: "Nouveau tirage",
+        nomIcone: "plus",
+        classe: "action",
+        actif: etat.vue === "tirage" && !etat.params.id,
+        action: () => naviguer("tirage"),
+      }),
+      itemMenu({
+        texte: "Archives",
+        nomIcone: "archives",
+        compteur: tirages.length,
+        actif: etat.vue === "archives" || etat.vue === "tirageFiche",
+        action: () => naviguer("archives"),
       }),
     ]),
     inventaire: groupeMenu("inventaire", "Inventaire", "bocal", [

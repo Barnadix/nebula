@@ -64,11 +64,12 @@ document.addEventListener("keydown", (e) => {
 // ======================================================
 async function afficherRecherche(zone, { terme }) {
   const t = normaliser(terme);
-  const [rituels, recettes, objets, categories] = await Promise.all([
+  const [rituels, recettes, objets, categories, tirages] = await Promise.all([
     lireTout("rituels"),
     lireTout("recettes"),
     lireTout("objets"),
     lireTout("categories"),
+    lireTout("tirages"),
   ]);
   trierCategories(categories);
   const objetsParId = indexerParId(objets);
@@ -83,7 +84,11 @@ async function afficherRecherche(zone, { terme }) {
   const elementsTrouves = objets
     .filter((o) => contient(o.nom) || (o.tags ?? []).some(contient))
     .sort(parNom);
-  const total = rituelsTrouves.length + recettesTrouvees.length + elementsTrouves.length;
+  // Tirages : intention, lecture (Écho), tags et noms des cartes (archives.js)
+  const tiragesTrouves = tirages
+    .filter((tr) => texteRecherchableTirage(tr).includes(t))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  const total = rituelsTrouves.length + recettesTrouvees.length + elementsTrouves.length + tiragesTrouves.length;
 
   // --- En-tête ---
   const entete = creer("div", "entete-vue");
@@ -134,6 +139,15 @@ async function afficherRecherche(zone, { terme }) {
     titre.append(creer("span", "compteur", String(recettesTrouvees.length)));
     const grille = creer("div", "grille-cartes grille-rituels");
     grille.append(...recettesTrouvees.map((r) => carteRecette(r, objetsParId, terme)));
+    zone.append(titre, grille);
+  }
+
+  // --- Tirages de cartomancie ---
+  if (tiragesTrouves.length) {
+    const titre = creer("h2", "section-titre", "Tirages");
+    titre.append(creer("span", "compteur", String(tiragesTrouves.length)));
+    const grille = creer("div", "grille-cartes grille-rituels");
+    grille.append(...tiragesTrouves.map((tr) => carteTirage(tr, terme)));
     zone.append(titre, grille);
   }
 

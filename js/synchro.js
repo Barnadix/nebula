@@ -166,6 +166,13 @@ function fusionnerDonnees(local, distant) {
     magasins[nom].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
 
+  // Sécurité pour l'avenir : un magasin présent sur GitHub mais inconnu de cette
+  // version de l'app (ajouté par une version plus récente) est recopié tel quel,
+  // jamais effacé. (Le numéro de format protège déjà ; ceci est une 2ᵉ barrière.)
+  for (const [nom, liste] of Object.entries(distant?.magasins ?? {})) {
+    if (!(nom in magasins) && Array.isArray(liste)) magasins[nom] = liste;
+  }
+
   // Réglage « ordre des groupes du menu » : le plus récent gagne
   const rl = local.reglages ?? {}, rd = distant?.reglages ?? {};
   const reglages = (Number(rd.ordreGroupesModifieLe) || 0) > (Number(rl.ordreGroupesModifieLe) || 0) ? rd : rl;
