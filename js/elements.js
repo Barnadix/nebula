@@ -80,9 +80,15 @@ async function afficherInventaire(zone, { categorieId } = {}) {
   // --- En-tête ---
   const entete = creer("div", "entete-vue");
   const textes = creer("div");
+  const titre = creer("h1", null, categorie ? categorie.nom : "Tous les éléments");
+  // Page d'une catégorie : petit ✎ à côté du titre → ses réglages (nom, couleur, illustration)
+  if (categorie) {
+    titre.classList.add("titre-modifiable");
+    titre.append(boutonOutil("crayon", `Modifier la catégorie « ${categorie.nom} »`, false, () => ouvrirReglagesCategorie(categorie)));
+  }
   textes.append(
     creer("p", "surtitre", "Inventaire"),
-    creer("h1", null, categorie ? categorie.nom : "Tous les éléments"),
+    titre,
     creer("p", "sous-titre", `${visibles.length} élément${visibles.length > 1 ? "s" : ""}`)
   );
   const btnAjouter = bouton("Ajouter un élément", "btn-principal", () =>
@@ -90,6 +96,12 @@ async function afficherInventaire(zone, { categorieId } = {}) {
   );
   btnAjouter.prepend(icone("plus"));
   const actions = creer("div", "entete-actions");
+  if (!categorie) {
+    // Tout l'inventaire : gestion des catégories (fenêtre, sans entrée de menu en plus)
+    const btnCategories = bouton("Catégories", "btn-discret", ouvrirGestionCategories);
+    btnCategories.prepend(icone("crayon"));
+    actions.append(btnCategories);
+  }
   actions.append(boutonTri(), btnAjouter);
   entete.append(textes, actions);
   zone.append(entete);
@@ -264,15 +276,7 @@ let photoEnCours = null;        // "data:image/jpeg…" ou null
 async function ouvrirFormulaireElement(element = null, categorieIdParDefaut = null, nomParDefaut = "") {
   elementEnCours = element;
   photoEnCours = element?.image ?? null;
-  categoriesFormulaire = trierCategories(await lireTout("categories"));
-
-  champsElement.categorieId.replaceChildren(
-    ...categoriesFormulaire.map((c) => {
-      const option = creer("option", null, c.nom);
-      option.value = c.id;
-      return option;
-    })
-  );
+  await remplirListeCategoriesElement();
 
   document.getElementById("titre-dialogue").textContent = element ? "Modifier l'élément" : "Nouvel élément";
   champsElement.nom.value = element?.nom ?? nomParDefaut;
@@ -291,6 +295,22 @@ async function ouvrirFormulaireElement(element = null, categorieIdParDefaut = nu
 
   dlgElement.showModal();
   champsElement.nom.focus();
+}
+
+// Liste « Catégorie » du formulaire, terminée par « + Nouvelle catégorie… »
+const OPTION_NOUVELLE_CATEGORIE = "__nouvelle__";
+async function remplirListeCategoriesElement() {
+  categoriesFormulaire = trierCategories(await lireTout("categories"));
+  const nouvelle = creer("option", null, "+ Nouvelle catégorie…");
+  nouvelle.value = OPTION_NOUVELLE_CATEGORIE;
+  champsElement.categorieId.replaceChildren(
+    ...categoriesFormulaire.map((c) => {
+      const option = creer("option", null, c.nom);
+      option.value = c.id;
+      return option;
+    }),
+    nouvelle
+  );
 }
 
 // Affiche les champs propres à la catégorie choisie (ex. Précautions)
@@ -329,7 +349,25 @@ function afficherApercuPhoto() {
 }
 
 // Changement de catégorie → champs spécifiques et illustration mis à jour
+let categorieAvantChoix = null; // pour revenir en arrière si on renonce à créer
+champsElement.categorieId.addEventListener("focus", () => { categorieAvantChoix = champsElement.categorieId.value; });
 champsElement.categorieId.addEventListener("change", () => {
+  // « + Nouvelle catégorie… » : fenêtre de création par-dessus le formulaire
+  if (champsElement.categorieId.value === OPTION_NOUVELLE_CATEGORIE) {
+    const precedente = categorieAvantChoix ?? categoriesFormulaire[0]?.id;
+    champsElement.categorieId.value = precedente; // en attendant
+    ouvrirReglagesCategorie(null, {
+      apres: async (nouvelle) => {
+        await remplirListeCategoriesElement();
+        champsElement.categorieId.value = nouvelle.id;
+        categorieAvantChoix = nouvelle.id;
+        afficherChampsSpecifiques({ ...(elementEnCours ?? {}), ...lireChampsSpecifiques() });
+        afficherApercuPhoto();
+      },
+    });
+    return;
+  }
+  categorieAvantChoix = champsElement.categorieId.value;
   afficherChampsSpecifiques({ ...(elementEnCours ?? {}), ...lireChampsSpecifiques() });
   afficherApercuPhoto();
 });

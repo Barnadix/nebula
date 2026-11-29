@@ -50,6 +50,7 @@ const FICHIERS = [
   "js/cartomancie.js",
   "js/archives.js",
   "js/pdf.js",
+  "js/categories.js",
   "js/lib/jspdf.umd.min.js",   // outil PDF (≈ 420 Ko), pour créer des PDF hors ligne
   "js/app.js",
   "icones/icone.svg",

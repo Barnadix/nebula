@@ -87,6 +87,8 @@ async function rendre() {
   const zone = creer("div", "vue-contenu");
 
   try {
+    // Couleurs et dessins des catégories à jour pour toutes les illustrations
+    memoriserCategories(await lireTout("categories"));
     const nomFonction = VUES[etat.vue];
     if (typeof window[nomFonction] === "function") {
       await window[nomFonction](zone, etat.params);

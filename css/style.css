@@ -852,6 +852,73 @@ button.tag:hover { filter: brightness(1.15); }
 /* --- La matrice des cartes (fenêtre) --- */
 .dialogue-cartes { width: min(1000px, 96vw); padding: 0; }
 
+/* ---------- Fenêtre « Catégories de l'inventaire » ---------- */
+.dialogue-categories { width: min(680px, 96vw); }
+.dialogue-categories h2 { margin: 0 0 0.4rem; }
+.aide-dialogue { margin: 0 0 1rem; color: var(--texte-pale); font-size: 0.85rem; }
+.liste-categories { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.ligne-categorie {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--fond-carte-2);
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+}
+.vignette-categorie { width: 46px; height: 46px; flex-shrink: 0; }
+.ligne-categorie-textes { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ligne-categorie-textes small { color: var(--texte-pale); }
+.ligne-categorie-actions { display: flex; gap: 0.3rem; }
+.ligne-categorie-actions .btn-icone { width: 34px; height: 34px; }
+.ligne-categorie-actions .btn-icone:last-child:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); }
+.pied-dialogue { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.erreur-formulaire { min-height: 1.2em; margin: 0.6rem 0 0; color: var(--danger); font-size: 0.85rem; }
+
+.reglages-haut { display: grid; grid-template-columns: 1fr 120px; gap: 1.2rem; align-items: start; }
+.champ-categorie { display: block; margin-bottom: 1rem; }
+.champ-categorie .champ-titre { display: block; margin-bottom: 0.4rem; font-size: 0.8rem; color: var(--texte-doux); }
+.champ-categorie input, .champ-categorie select {
+  width: 100%; padding: 0.6rem 0.8rem;
+  background: var(--fond); color: var(--texte);
+  border: 1px solid var(--bord); border-radius: 10px; font: inherit;
+}
+.apercu-categorie { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; text-align: center; }
+.apercu-categorie .illu { width: 100px; height: 100px; }
+.apercu-categorie-nom { font-size: 0.8rem; color: var(--texte-doux); overflow-wrap: anywhere; }
+
+.grille-couleurs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.45rem; max-width: 330px; }
+.choix-couleur {
+  aspect-ratio: 1; border-radius: 50%;
+  border: 2px solid transparent; outline: 2px solid transparent; outline-offset: 2px;
+  cursor: pointer;
+}
+.choix-couleur:hover { outline-color: var(--bord); }
+.choix-couleur.actif { outline-color: var(--accent); }
+
+.grille-dessins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.45rem; }
+.choix-dessin {
+  display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
+  padding: 0.35rem 0.2rem;
+  background: var(--fond); color: var(--texte-doux);
+  border: 2px solid var(--bord); border-radius: 12px;
+  font-size: 0.7rem; cursor: pointer;
+}
+.choix-dessin .illu { width: 100%; max-width: 56px; height: auto; aspect-ratio: 1; }
+.choix-dessin:hover { border-color: var(--texte-pale); }
+.choix-dessin.actif { border-color: var(--accent); color: var(--texte); background: rgba(181, 207, 168, 0.1); }
+.dialogue .case-precautions { display: flex; gap: 0.5rem; align-items: center; font-size: 0.88rem; cursor: pointer; }
+.dialogue .case-precautions input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
+
+/* ✎ à côté du titre d'une catégorie */
+.titre-modifiable { display: flex; align-items: center; gap: 0.6rem; }
+.titre-modifiable .btn-icone { width: 32px; height: 32px; opacity: 0.7; }
+.titre-modifiable .btn-icone:hover { opacity: 1; color: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 600px) {
+  .reglages-haut { grid-template-columns: 1fr 80px; }
+  .apercu-categorie .illu { width: 72px; height: 72px; }
+  .grille-dessins { grid-template-columns: repeat(4, 1fr); }
+}
+
 /* Bouton PDF (icône + texte) et fenêtre « PDF prêt » */
 .fiche-actions .btn .icone { width: 16px; height: 16px; margin-right: 0.35rem; vertical-align: -3px; }
 .dialogue-pdf { width: min(420px, 94vw); text-align: center; }
