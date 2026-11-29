@@ -36,6 +36,7 @@ const FICHIERS = [
   "index.html",
   "manifest.webmanifest",
   "css/style.css",
+  "js/theme.js",
   "js/db.js",
   "js/outils.js",
   "js/illustrations.js",

@@ -277,12 +277,12 @@ function illustrationBanniere() {
   return svg(`<svg viewBox="0 0 640 240" preserveAspectRatio="xMaxYMid slice" class="banniere-art" aria-hidden="true">
     <defs>
       <linearGradient id="fondu" x1="0" x2="1">
-        <stop offset="0" stop-color="#3f352c" stop-opacity="1"/>
-        <stop offset=".35" stop-color="#3f352c" stop-opacity="0"/>
+        <stop offset="0" style="stop-color: var(--fondu-banniere)" stop-opacity="1"/>
+        <stop offset=".35" style="stop-color: var(--fondu-banniere)" stop-opacity="0"/>
       </linearGradient>
     </defs>
     <path d="M560 30a42 42 0 1 0 30 70A36 36 0 0 1 560 30z" fill="#e3c9a8" opacity=".85"/>
-    <g fill="#efe5d3" opacity=".7">
+    <g style="fill: var(--etoiles-banniere)" opacity=".7">
       <circle cx="420" cy="40" r="2"/><circle cx="470" cy="22" r="1.4"/><circle cx="610" cy="140" r="1.6"/>
       <circle cx="350" cy="70" r="1.2"/><circle cx="500" cy="90" r="1.3"/>
       <path d="M520 46l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>

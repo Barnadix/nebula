@@ -3,6 +3,7 @@
 // ======================================================
 // Ce qu'on règle rarement, rangé hors du menu (validé par Raphaël le 29.11.2026) :
 //   Mon profil      : prénom (salutation de l'Accueil), événements du calendrier
+//   Apparence       : thème de couleurs (theme.js)
 //   Synchronisation : bouton qui ouvre la fenêtre technique (dépôt, clé) ;
 //                     l'ÉTAT de la synchro reste, lui, visible en bas du menu
 //   Sauvegarde      : Exporter / Importer, état du stockage
@@ -65,6 +66,40 @@ async function afficherParametres(zone) {
     cases
   );
 
+  // --- Apparence : une carte avec aperçu par thème (theme.js) ---
+  const apparence = creer("section", "bloc bloc-parametres");
+  const grilleThemes = creer("div", "choix-themes");
+  const dessinerChoixThemes = () => {
+    grilleThemes.replaceChildren();
+    const actuel = lireTheme();
+    for (const [cle, t] of Object.entries(THEMES)) {
+      const carte = creer("button", "choix-theme" + (cle === actuel ? " actif" : ""));
+      carte.type = "button";
+      carte.setAttribute("aria-pressed", cle === actuel ? "true" : "false");
+      // Mini-écran : menu à gauche, page à droite avec deux vignettes et un bouton
+      const [menu, page, vignette, accent] = t.apercu;
+      const mini = creer("span", "theme-apercu");
+      mini.style.background = page;
+      const miniMenu = creer("span", "theme-apercu-menu");
+      miniMenu.style.background = menu;
+      const v1 = creer("span", "theme-apercu-vignette");
+      const v2 = creer("span", "theme-apercu-vignette");
+      v1.style.background = v2.style.background = vignette;
+      const btn = creer("span", "theme-apercu-bouton");
+      btn.style.background = accent;
+      mini.append(miniMenu, v1, v2, btn);
+      carte.append(mini, creer("strong", null, t.nom), creer("small", null, t.description));
+      carte.addEventListener("click", () => { choisirTheme(cle); dessinerChoixThemes(); });
+      grilleThemes.append(carte);
+    }
+  };
+  dessinerChoixThemes();
+  apparence.append(
+    creer("h2", null, "Apparence"),
+    creer("p", "aide-parametre", "Le thème de couleurs de l'app. Gardé sur cet appareil : le PC et la tablette peuvent avoir chacun le leur."),
+    grilleThemes
+  );
+
   // --- Synchronisation (la partie technique reste derrière le bouton) ---
   const synchro = creer("section", "bloc bloc-parametres");
   const btnSynchro = bouton("Synchronisation…", "", ouvrirFenetreSynchro);
@@ -106,6 +141,6 @@ async function afficherParametres(zone) {
     credits
   );
 
-  zone.append(entete, profil, synchro, sauvegarde, apropos);
+  zone.append(entete, profil, apparence, synchro, sauvegarde, apropos);
   afficherEtatStockage(etat); // remplit l'état du stockage (sauvegarde.js)
 }

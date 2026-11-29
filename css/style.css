@@ -20,12 +20,149 @@
   --accent-3: #d8c3e0;      /* lavande pastel (rare)                   */
   --danger: #e0a89a;        /* terracotta pastel                       */
 
+  /* Remplissages (boutons, pastilles) et texte posé dessus : séparés de --accent,
+     qui sert aussi de couleur de TEXTE (liens, éléments actifs). Utile pour les thèmes clairs. */
+  --accent-fond: var(--accent);
+  --accent-fond-survol: #c3dab7;
+  --accent-2-fond: var(--accent-2);
+  --sur-accent: #2f2822;
+  --fond-topbar: rgba(58, 49, 41, 0.86);
+  --fond-pastille: rgba(31, 26, 22, 0.45);
+  --fond-banniere: linear-gradient(135deg, #4d4136 0%, #3f352c 60%, #384030 100%);
+  --fondu-banniere: #3f352c;   /* fondu à gauche du dessin de la bannière */
+  --etoiles-banniere: #efe5d3; /* petites étoiles du dessin de la bannière */
+
   --police-titre: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --police-texte: "Segoe UI", system-ui, -apple-system, sans-serif;
 
   --rayon: 14px;
   --ombre: 0 10px 30px rgba(0, 0, 0, 0.25);
   --largeur-menu: 270px;
+}
+
+/* ---------- Thème « Lavande » (ton moyen, mauve rosé / bruyère), Paramètres → Apparence ----------
+   Activé par <html data-theme="lavande"> (theme.js). Seules les couleurs changent.
+   Ton moyen ternie (29.11.2026) : fonds bruyère, vignettes un peu PLUS FONCÉES que la page,
+   menu plus soutenu, texte clair. Tout reste pastel et poudré. */
+html[data-theme="lavande"] {
+  color-scheme: dark;
+  --fond: #735b6d;          /* bruyère (page)                           */
+  --fond-profond: #54404f;  /* bruyère profonde (menu latéral)          */
+  --fond-carte: #634c5e;    /* vignettes, un ton sous la page           */
+  --fond-carte-2: #6c5467;  /* survol, champs                           */
+  --bord: rgba(255, 235, 245, 0.14);
+
+  --texte: #f7eff3;         /* blanc rosé                               */
+  --texte-doux: #e8d9e1;    /* rose lin                                 */
+  --texte-pale: #dccbd5;
+
+  --accent: #f2cadc;        /* rose bruyère pâle : liens, actif         */
+  --accent-2: #f3d6c4;      /* pêche rosé : dates, mots-clés            */
+  --accent-3: #dcc6ef;      /* lavande                                  */
+  --danger: #ffb8ab;
+
+  --accent-fond: #e8bfd2;   /* boutons principaux                       */
+  --accent-fond-survol: #f0cfde;
+  --accent-2-fond: #f3d6c4;
+  --sur-accent: #3b2433;
+  --fond-topbar: rgba(84, 64, 79, 0.92);
+  --fond-pastille: rgba(40, 24, 35, 0.28);
+  --fond-banniere: linear-gradient(135deg, #7e6578 0%, #6b5366 60%, #6a6560 100%);
+  --fondu-banniere: #6f5869;
+  --etoiles-banniere: #f7eff3;
+  --ombre: 0 10px 30px rgba(30, 15, 25, 0.3);
+}
+
+/* ---------- Thème « Nuit étoilée » (ton moyen, bleu nuit, argent lunaire), Paramètres → Apparence ----------
+   Activé par <html data-theme="nuit"> (theme.js). Vignettes un ton SOUS la page (le texte clair y reste net),
+   menu bleu nuit, boutons argent lunaire, dates et mots-clés pervenche. */
+html[data-theme="nuit"] {
+  color-scheme: dark;
+  --fond: #56627d;          /* ardoise bleue (page)                     */
+  --fond-profond: #3a4459;  /* bleu nuit (menu latéral)                 */
+  --fond-carte: #46516b;    /* bleu crépuscule (vignettes)              */
+  --fond-carte-2: #4f5b76;  /* survol, champs                           */
+  --bord: rgba(216, 222, 233, 0.15);
+
+  --texte: #f3f5f9;         /* blanc lunaire                            */
+  --texte-doux: #d6dce7;    /* brume                                    */
+  --texte-pale: #b9c1d0;
+
+  --accent: #dfe4ee;        /* argent lunaire : liens, actif            */
+  --accent-2: #c9d3f0;      /* pervenche : dates, mots-clés             */
+  --accent-3: #d9c8ec;
+  --danger: #ffb5a8;
+
+  --accent-fond: #d8dee9;   /* boutons principaux (argent)              */
+  --accent-fond-survol: #e6ebf3;
+  --accent-2-fond: #c9d3f0;
+  --sur-accent: #2a3247;
+  --fond-topbar: rgba(58, 68, 89, 0.92);
+  --fond-pastille: rgba(20, 26, 40, 0.3);
+  --fond-banniere: linear-gradient(135deg, #5f6b88 0%, #4b5672 60%, #49566a 100%);
+  --fondu-banniere: #4f5a76;
+  --etoiles-banniere: #f3f5f9;
+  --ombre: 0 10px 30px rgba(10, 15, 30, 0.3);
+}
+
+/* ---------- Thème « Forêt » (sombre, très vert, version douce), Paramètres → Apparence ----------
+   Activé par <html data-theme="foret">. Verts de sous-bois, accents vert tendre et mousse dorée. */
+html[data-theme="foret"] {
+  color-scheme: dark;
+  --fond: #2f3a2e;          /* vert mousse foncé (page)                 */
+  --fond-profond: #232c22;  /* sous-bois (menu latéral)                 */
+  --fond-carte: #3a4738;    /* vignettes                                */
+  --fond-carte-2: #455443;  /* survol, champs                           */
+  --bord: rgba(238, 241, 228, 0.1);
+
+  --texte: #eef1e4;
+  --texte-doux: #c8d1b8;
+  --texte-pale: #a9b499;
+
+  --accent: #c5dba8;        /* vert tendre : liens, actif               */
+  --accent-2: #e3d7a3;      /* mousse dorée : dates, mots-clés          */
+  --accent-3: #d8c3e0;
+  --danger: #e8a99a;
+
+  --accent-fond: #b9d39c;
+  --accent-fond-survol: #c9dfb1;
+  --accent-2-fond: #e3d7a3;
+  --sur-accent: #223021;
+  --fond-topbar: rgba(47, 58, 46, 0.88);
+  --fond-pastille: rgba(20, 28, 20, 0.4);
+  --fond-banniere: linear-gradient(135deg, #3d4b3b 0%, #323f31 60%, #3a4232 100%);
+  --fondu-banniere: #344232;
+  --etoiles-banniere: #eef1e4;
+}
+
+/* ---------- Thème « Argile » (sombre, très terre, version douce), Paramètres → Apparence ----------
+   Activé par <html data-theme="argile">. Terre cuite et rouille, accents terracotta et ocre. */
+html[data-theme="argile"] {
+  color-scheme: dark;
+  --fond: #4b3427;          /* brun rouille (page)                      */
+  --fond-profond: #3a281e;  /* argile profonde (menu latéral)           */
+  --fond-carte: #5a3f30;    /* terre cuite (vignettes)                  */
+  --fond-carte-2: #664837;  /* survol, champs                           */
+  --bord: rgba(245, 230, 214, 0.1);
+
+  --texte: #f5e6d6;
+  --texte-doux: #dec3a8;
+  --texte-pale: #c4a78c;
+
+  --accent: #e8b28f;        /* terracotta : liens, actif                */
+  --accent-2: #e6c98f;      /* ocre : dates, mots-clés                  */
+  --accent-3: #d8c3e0;
+  --danger: #f2a3a8;
+
+  --accent-fond: #e3a98a;
+  --accent-fond-survol: #ebbb9f;
+  --accent-2-fond: #e6c98f;
+  --sur-accent: #3a241a;
+  --fond-topbar: rgba(75, 52, 39, 0.88);
+  --fond-pastille: rgba(30, 18, 12, 0.4);
+  --fond-banniere: linear-gradient(135deg, #5c4031 0%, #4d3528 60%, #4f3a2a 100%);
+  --fondu-banniere: #523a2c;
+  --etoiles-banniere: #f5e6d6;
 }
 
 * { box-sizing: border-box; }
@@ -224,12 +361,12 @@ a { color: var(--accent); }
 .pied-installer {
   width: 100%;
   margin-bottom: 0.5rem;
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #2f2822;
+  background: var(--accent-fond);
+  border-color: var(--accent-fond);
+  color: var(--sur-accent);
   font-weight: 600;
 }
-.pied-installer:hover { background: #c3dab7; color: #2f2822; }
+.pied-installer:hover { background: var(--accent-fond-survol); color: var(--sur-accent); }
 /* Une seule ligne : « ● Synchronisé à 14:32 » … ⚙ */
 .pied-ligne { display: flex; align-items: center; gap: 0.4rem; }
 .pied-ligne .etat-synchro { flex: 1; min-width: 0; margin-top: 0; }
@@ -266,11 +403,34 @@ a { color: var(--accent); }
 .parametres-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .liste-credits { margin: 0.4rem 0 0; padding-left: 1.2rem; color: var(--texte-pale); font-size: 0.82rem; line-height: 1.6; }
 
+/* Choix du thème : une carte avec un mini-écran par thème */
+.choix-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.8rem; }
+.choix-theme {
+  display: flex; flex-direction: column; gap: 0.25rem; padding: 0.7rem;
+  background: var(--fond-carte-2); color: var(--texte);
+  border: 2px solid var(--bord); border-radius: var(--rayon);
+  text-align: left; font: inherit; cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.choix-theme:hover { transform: translateY(-2px); border-color: var(--accent); }
+.choix-theme.actif { border-color: var(--accent); }
+.choix-theme.actif strong::after { content: " ✓"; color: var(--accent); }
+.choix-theme small { color: var(--texte-pale); font-size: 0.78rem; }
+.theme-apercu {
+  position: relative; display: block; height: 78px; margin-bottom: 0.35rem;
+  border-radius: 8px; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.15);
+}
+.theme-apercu-menu { position: absolute; left: 0; top: 0; bottom: 0; width: 28%; }
+.theme-apercu-vignette { position: absolute; top: 14px; height: 30px; width: 27%; border-radius: 5px; }
+.theme-apercu-vignette:nth-child(2) { left: 34%; }
+.theme-apercu-vignette:nth-child(3) { left: 66%; }
+.theme-apercu-bouton { position: absolute; right: 8%; bottom: 10px; width: 24%; height: 12px; border-radius: 6px; }
+
 /* ---------- Calendrier de sorcière (Accueil) ---------- */
 .accueil-evenement {
   display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%;
   margin-top: 0.6rem; padding: 0.35rem 0.8rem;
-  background: rgba(31, 26, 22, 0.45); color: var(--texte-doux);
+  background: var(--fond-pastille); color: var(--texte-doux);
   border: 1px solid var(--bord); border-radius: 999px;
   font: inherit; font-size: 0.86rem; text-align: left; cursor: pointer;
 }
@@ -312,7 +472,7 @@ a { color: var(--accent); }
   flex-shrink: 0;
   background: var(--texte-pale);
 }
-.etat-synchro.ok::before { background: var(--accent); }
+.etat-synchro.ok::before { background: var(--accent-fond); }
 .etat-synchro.encours::before, .etat-synchro.attente::before { background: var(--accent-2); animation: pulsation 1.2s infinite; }
 .etat-synchro.erreur { color: var(--danger); }
 .etat-synchro.erreur::before { background: var(--danger); }
@@ -332,7 +492,7 @@ a { color: var(--accent); }
   top: 0;
   z-index: 5;
   padding: 1rem 2.2rem;
-  background: rgba(58, 49, 41, 0.86);
+  background: var(--fond-topbar);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--bord);
 }
@@ -424,13 +584,18 @@ a { color: var(--accent); }
   outline: none;
   transition: border-color 0.15s, background 0.15s;
 }
-#recherche::placeholder { color: var(--texte-pale); }
-/* Croix « effacer » du navigateur, redessinée aux couleurs de la palette */
-#recherche::-webkit-search-cancel-button {
+/* Texte d'exemple (placeholder) de TOUS les champs : couleur du thème, et non le gris
+   du navigateur (qui paraissait verdâtre sur le thème Lavande) */
+::placeholder { color: var(--texte-pale); opacity: 1; }
+/* Croix « effacer » des champs de recherche, redessinée aux couleurs du thème
+   (dessin en masque, colorié par background-color : elle suit donc le thème) */
+input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
   width: 14px; height: 14px;
   cursor: pointer;
-  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4b59c' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  background-color: var(--texte-doux);
+  -webkit-mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
 }
 /* « Ctrl K » disparaît dès qu'on a tapé quelque chose */
 #recherche:not(:placeholder-shown) ~ .raccourci { display: none; }
@@ -472,12 +637,12 @@ main { padding: 2rem 2.2rem 4rem; max-width: 1200px; width: 100%; }
 .btn:hover { background: var(--fond-carte-2); }
 .btn:active { transform: scale(0.98); }
 
-.btn-principal { background: var(--accent); border-color: var(--accent); color: #2f2822; font-weight: 600; }
-.btn-principal:hover { background: #c3dab7; }
+.btn-principal { background: var(--accent-fond); border-color: var(--accent-fond); color: var(--sur-accent); font-weight: 600; }
+.btn-principal:hover { background: var(--accent-fond-survol); }
 
 .btn-discret { background: none; color: var(--texte-doux); }
-.btn-danger { background: none; border-color: rgba(224, 168, 154, 0.5); color: var(--danger); }
-.btn-danger:hover { background: rgba(224, 168, 154, 0.1); }
+.btn-danger { background: none; border-color: color-mix(in srgb, var(--danger) 50%, transparent); color: var(--danger); }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
 
 /* ---------- En-tête de vue ---------- */
 .entete-vue {
@@ -522,8 +687,8 @@ main { padding: 2rem 2.2rem 4rem; max-width: 1200px; width: 100%; }
   padding: 2rem 2.2rem;
   border-radius: 20px;
   background:
-    radial-gradient(circle at 85% 20%, rgba(227, 201, 168, 0.18), transparent 45%),
-    linear-gradient(135deg, #4d4136 0%, #3f352c 60%, #384030 100%);
+    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--accent-2-fond) 18%, transparent), transparent 45%),
+    var(--fond-banniere);
   border: 1px solid var(--bord);
 }
 .banniere-texte { position: relative; z-index: 1; max-width: 46%; }
@@ -582,13 +747,13 @@ main { padding: 2rem 2.2rem 4rem; max-width: 1200px; width: 100%; }
   font-size: 0.75rem;
   padding: 0.12rem 0.6rem;
   border-radius: 999px;
-  background: rgba(181, 207, 168, 0.12);
+  background: color-mix(in srgb, var(--accent-fond) 12%, transparent);
   color: var(--accent);
   white-space: nowrap;
 }
-.tag.trouve { background: var(--accent); color: #2f2822; font-weight: 600; }
-.tag.mot-cle { background: rgba(227, 201, 168, 0.13); color: var(--accent-2); }
-.tag.mot-cle.trouve { background: var(--accent-2); color: #2f2822; }
+.tag.trouve { background: var(--accent-fond); color: var(--sur-accent); font-weight: 600; }
+.tag.mot-cle { background: color-mix(in srgb, var(--accent-2-fond) 13%, transparent); color: var(--accent-2); }
+.tag.mot-cle.trouve { background: var(--accent-2-fond); color: var(--sur-accent); }
 button.tag { border: none; cursor: pointer; }
 button.tag:hover { filter: brightness(1.15); }
 
@@ -715,8 +880,8 @@ button.tag:hover { filter: brightness(1.15); }
 .bloc p { margin: 0; white-space: pre-line; }
 
 .bloc-precautions {
-  background: rgba(224, 168, 154, 0.08);
-  border-color: rgba(224, 168, 154, 0.35);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
 }
 .bloc-precautions h2 { color: var(--danger); }
 
@@ -737,7 +902,7 @@ button.tag:hover { filter: brightness(1.15); }
   width: 1.9rem; height: 1.9rem;
   display: grid; place-items: center;
   border-radius: 50%;
-  background: rgba(181, 207, 168, 0.15);
+  background: color-mix(in srgb, var(--accent-fond) 15%, transparent);
   color: var(--accent);
   font-weight: 600;
   font-size: 0.85rem;
@@ -936,8 +1101,8 @@ button.tag:hover { filter: brightness(1.15); }
   width: 1.7rem; height: 1.7rem;
   display: grid; place-items: center;
   border-radius: 50%;
-  background: var(--accent);
-  color: #2f2822;
+  background: var(--accent-fond);
+  color: var(--sur-accent);
   font-weight: 700;
   font-size: 0.8rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -967,12 +1132,12 @@ button.tag:hover { filter: brightness(1.15); }
   aspect-ratio: 1 / var(--rapport-carte);
   padding: 0.6rem;
   background: none;
-  border: 2px dashed rgba(181, 207, 168, 0.35);
+  border: 2px dashed color-mix(in srgb, var(--accent-fond) 35%, transparent);
   border-radius: 8px;
   color: var(--accent);
   transition: background 0.15s, border-color 0.15s;
 }
-.position-vide:hover { background: rgba(181, 207, 168, 0.08); border-color: var(--accent); }
+.position-vide:hover { background: color-mix(in srgb, var(--accent-fond) 8%, transparent); border-color: var(--accent); }
 .position-vide .icone { width: 28px; height: 28px; }
 
 .tirage-pied { max-width: 980px; display: flex; justify-content: flex-end; margin-top: 1.4rem; }
@@ -1032,7 +1197,7 @@ button.tag:hover { filter: brightness(1.15); }
 }
 .choix-dessin .illu { width: 100%; max-width: 56px; height: auto; aspect-ratio: 1; }
 .choix-dessin:hover { border-color: var(--texte-pale); }
-.choix-dessin.actif { border-color: var(--accent); color: var(--texte); background: rgba(181, 207, 168, 0.1); }
+.choix-dessin.actif { border-color: var(--accent); color: var(--texte); background: color-mix(in srgb, var(--accent-fond) 10%, transparent); }
 .dialogue .case-precautions { display: flex; gap: 0.5rem; align-items: center; font-size: 0.88rem; cursor: pointer; }
 .dialogue .case-precautions input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
 
@@ -1073,7 +1238,7 @@ button.tag:hover { filter: brightness(1.15); }
   font-size: 0.84rem;
   color: var(--texte-doux);
 }
-.filtre.actif { background: var(--accent); border-color: var(--accent); color: #2f2822; font-weight: 600; }
+.filtre.actif { background: var(--accent-fond); border-color: var(--accent-fond); color: var(--sur-accent); font-weight: 600; }
 .choix-recherche {
   width: 100%;
   padding: 0.55rem 0.9rem;
@@ -1127,8 +1292,8 @@ button.tag:hover { filter: brightness(1.15); }
   width: 2.2rem; height: 2.2rem;
   display: grid; place-items: center;
   border-radius: 50%;
-  background: var(--accent);
-  color: #2f2822;
+  background: var(--accent-fond);
+  color: var(--sur-accent);
   font-weight: 700;
   font-size: 1rem;
 }
@@ -1179,7 +1344,7 @@ button.tag:hover { filter: brightness(1.15); }
 .carte-type-tirage {
   flex-shrink: 0;
   padding: 0.12rem 0.55rem;
-  border: 1px solid rgba(181, 207, 168, 0.4);
+  border: 1px solid color-mix(in srgb, var(--accent-fond) 40%, transparent);
   border-radius: 999px;
   color: var(--accent);
   font-size: 0.72rem;
@@ -1230,7 +1395,7 @@ button.tag:hover { filter: brightness(1.15); }
   padding: 8% 6%;
   container-type: inline-size;   /* les tailles de texte suivent la largeur de la carte */
   background:
-    radial-gradient(circle at 50% 38%, rgba(181, 207, 168, 0.22), transparent 62%),
+    radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent-fond) 22%, transparent), transparent 62%),
     linear-gradient(160deg, #e9dcc4, #cdb995);
   border: 2px solid #8a7458;
   outline: 1px solid rgba(255, 255, 255, 0.35);
@@ -1291,7 +1456,7 @@ button.tag:hover { filter: brightness(1.15); }
 .position-vide.croisee {
   display: grid;
   place-items: center;
-  background: rgba(47, 40, 34, 0.82);
+  background: var(--fond-pastille);
   border-radius: 8px;
 }
 .legende-croisee {
@@ -1308,8 +1473,8 @@ button.tag:hover { filter: brightness(1.15); }
   width: 1.3rem; height: 1.3rem;
   display: grid; place-items: center;
   border-radius: 50%;
-  background: var(--accent);
-  color: #2f2822;
+  background: var(--accent-fond);
+  color: var(--sur-accent);
   font-weight: 700;
   font-size: 0.7rem;
 }
