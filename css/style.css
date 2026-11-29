@@ -970,6 +970,17 @@ button.tag:hover { filter: brightness(1.15); }
 .carte-tirage { flex-direction: column; gap: 0.5rem; padding: 1.1rem 1.2rem; }
 .carte-tirage .carte-titre { font-family: var(--police-titre); font-size: 1.15rem; }
 .carte-tirage .carte-cat { margin-bottom: 0; }
+/* Date à gauche, type de tirage à droite (petite pastille) */
+.carte-tirage-entete { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; align-self: stretch; }
+.carte-type-tirage {
+  flex-shrink: 0;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid rgba(181, 207, 168, 0.4);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
 .mini-cartes { display: flex; gap: 0.3rem; flex-wrap: wrap; margin: 0.15rem 0 0.1rem; }
 .mini-carte {
   width: 34px;
@@ -999,6 +1010,83 @@ button.tag:hover { filter: brightness(1.15); }
   box-shadow: none;
 }
 .position-absente .position-nom { color: var(--texte-pale); font-style: italic; }
+
+/* Modèles de tirage (3 cartes, croix…) : grille colonnes × lignes, centrée.
+   Largeur limitée (≈ 170 px par colonne) pour que les cartes ne deviennent pas géantes.
+   (Deux classes : plus fort que .tirage-cartes, y compris dans le bloc « téléphone ».) */
+.disposition.disposition-modele, .tirage-cartes.disposition-modele {
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: 0.5rem 1.3rem;
+  max-width: calc(var(--colonnes) * 170px);
+  margin: 0 auto;
+}
+/* Une case = un intitulé (ligne impaire) + une carte (ligne paire), placés par le code */
+.disposition-modele > .position, .disposition-modele > .pile-croisee { align-self: start; margin-bottom: 0.9rem; }
+.position-intitule > span { display: block; }   /* case partagée : un intitulé par ligne */
+
+/* Croix celtique : la carte 2 couchée EN TRAVERS de la carte 1.
+   La pile contient : carte 1 (normale), carte 2 (par-dessus), légende de la carte 2. */
+.pile-croisee { position: relative; display: flex; flex-direction: column; gap: 0.4rem; }
+.position.croisee {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 2.5%;
+  width: 95%;
+  /* Centrée sur l'image de la carte 1 (haute de 1,727 × sa largeur). Une marge en %
+     se calcule sur la LARGEUR : (1,727 − 0,55) / 2 ≈ 58,8 %. */
+  margin-top: 58.8%;
+  aspect-ratio: 518 / 300;   /* une carte couchée */
+  display: block;
+  padding: 0;
+}
+/* L'image garde ses proportions de carte debout, puis tourne d'un quart de tour */
+.position.croisee .position-image {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 57.9%;              /* 300 / 518 : une fois tournée, elle remplit la case couchée */
+  transform: translate(-50%, -50%) rotate(90deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+.position-vide.croisee {
+  display: grid;
+  place-items: center;
+  background: rgba(47, 40, 34, 0.82);
+  border-radius: 8px;
+}
+.legende-croisee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--bord);
+  text-align: center;
+}
+.legende-numero {
+  width: 1.3rem; height: 1.3rem;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #2f2822;
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+.position-intitule {
+  align-self: end;     /* collé au-dessus de sa carte */
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.ligne-intitules { display: flex; gap: 0.5rem; align-items: center; }
+.ligne-intitules input { flex: 1; min-width: 0; }
+.ligne-intitules .btn { flex-shrink: 0; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
 .bloc-echo h2 { font-size: 1.3rem; }
 .bloc-echo p { line-height: 1.75; font-size: 1rem; }
 
@@ -1059,6 +1147,9 @@ button.tag:hover { filter: brightness(1.15); }
   .disposition-libre { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
   .fiche-tirage h1 { font-size: 1.7rem; }
   .tirage-cartes { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .disposition.disposition-modele, .tirage-cartes.disposition-modele { gap: 0.4rem 0.7rem; }
+  .position-intitule { font-size: 0.72rem; }
+  .ligne-intitules { flex-wrap: wrap; }
   .choix-grille { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); padding: 0.9rem; }
   .choix-entete { padding: 1rem 0.9rem 0.8rem; }
   #recherche { padding-right: 1rem; }            /* « Ctrl K » est caché ici */

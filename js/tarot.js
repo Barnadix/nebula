@@ -85,6 +85,8 @@ function carteTarot(jeuId, carteId) {
 //   date: "2026-11-29T14:30",        ← date et heure du tirage (heure locale, modifiable)
 //   jeu: "rws",                      ← clé de JEUX_TAROT
 //   typeTirage: "libre",             ← clé de TYPES_TIRAGE
+//   intitules: ["Situation", …],     ← (facultatif) intitulés des places changés par
+//                                      l'utilisateur ; absent = ceux du modèle
 //   intention: "…",                  ← la question posée (saisie par l'utilisateur)
 //   cartes: [                        ← triées par position
 //     { carteId: "maj-18", renversee: false, position: 1 },
@@ -101,17 +103,92 @@ function carteTarot(jeuId, carteId) {
 
 const MAX_CARTES_TIRAGE = 10;
 
-// Types de tirage. Les modèles de mise en page (position de chaque carte) seront
-// fournis par Raphaël et ajoutés ici, ex. :
-//   croix: { id: "croix", nom: "…", positions: [{ nom: "…", x: …, y: … }, …] }
-// Sans "positions", les cartes s'affichent simplement en ligne, dans l'ordre.
+// Types de tirage (modèles validés par Raphaël).
+// Un modèle a une grille (colonnes × lignes) et une liste de "positions" :
+// la position 1 est la 1ʳᵉ de la liste, etc. Chaque position a :
+//   intitule : le sens de la place, affiché AU-DESSUS de la carte (par défaut ;
+//              l'utilisateur peut le changer pour un tirage, voir "intitules")
+//   colonne, ligne : sa case dans la grille (1 = première colonne / ligne)
+//   traverse : (facultatif) carte couchée EN TRAVERS de la carte de la même case
+// Sans "positions" (tirage libre), les cartes s'affichent en ligne, dans l'ordre.
+// Pour ajouter un modèle : une entrée de plus ici, rien d'autre à changer.
 const TYPES_TIRAGE = {
   libre: {
     id: "libre",
-    nom: "Tirage libre",
+    nom: "Libre", // sans « Tirage » : la liste s'appelle déjà « Type de tirage »
     description: `De 1 à ${MAX_CARTES_TIRAGE} cartes, posées dans l'ordre du tirage.`,
   },
+  trois: {
+    id: "trois",
+    nom: "3 cartes",
+    description: "Trois cartes en ligne. Les intitulés se changent pour chaque tirage (ex. Situation / Obstacle / Conseil).",
+    colonnes: 3,
+    lignes: 1,
+    positions: [
+      { intitule: "Passé", colonne: 1, ligne: 1 },
+      { intitule: "Présent", colonne: 2, ligne: 1 },
+      { intitule: "Futur", colonne: 3, ligne: 1 },
+    ],
+  },
+  //        [3]
+  //  [1]   [5]   [2]
+  //        [4]
+  croix: {
+    id: "croix",
+    nom: "En croix",
+    description: "Cinq cartes en croix, pour une question précise. La 5ᵉ, au centre, fait la synthèse.",
+    colonnes: 3,
+    lignes: 3,
+    positions: [
+      { intitule: "Ce qui est favorable à la question", colonne: 1, ligne: 2 },
+      { intitule: "Ce qui s'oppose à la question ou au consultant", colonne: 3, ligne: 2 },
+      { intitule: "La force majeure", colonne: 2, ligne: 1 },
+      { intitule: "Résultat possible", colonne: 2, ligne: 3 },
+      { intitule: "Synthèse", colonne: 2, ligne: 2 },
+    ],
+  },
+  //        [5]           [10]
+  //  [3]  [1+2]  [4]     [9]
+  //        [6]           [8]
+  //                      [7]
+  // La 2 est posée EN TRAVERS de la 1 ("traverse": même case que la 1, couchée).
+  // La colonne de droite se lit de bas en haut (7 → 10).
+  celtique: {
+    id: "celtique",
+    nom: "Croix celtique",
+    description: "Dix cartes : une croix de six (la 2ᵉ couchée en travers de la 1ʳᵉ) et une colonne de quatre, lue de bas en haut.",
+    colonnes: 4,
+    lignes: 4,
+    positions: [
+      { intitule: "Sujet de la question", colonne: 2, ligne: 2 },
+      { intitule: "Difficulté ou obstacle", colonne: 2, ligne: 2, traverse: true },
+      { intitule: "Passé", colonne: 1, ligne: 2 },
+      { intitule: "Avenir", colonne: 3, ligne: 2 },
+      { intitule: "But conscient", colonne: 2, ligne: 1 },
+      { intitule: "Inconscient", colonne: 2, ligne: 3 },
+      { intitule: "État actuel", colonne: 4, ligne: 4 },
+      { intitule: "Facteurs extérieurs", colonne: 4, ligne: 3 },
+      { intitule: "Espoirs et craintes", colonne: 4, ligne: 2 },
+      { intitule: "Dénouement", colonne: 4, ligne: 1 },
+    ],
+  },
 };
+
+// Nombre de places d'un type de tirage (10 pour le tirage libre)
+const maxCartesTirage = (typeId) => TYPES_TIRAGE[typeId]?.positions?.length ?? MAX_CARTES_TIRAGE;
+
+// Intitulés par défaut d'un modèle (liste vide pour le tirage libre)
+const intitulesParDefaut = (typeId) => (TYPES_TIRAGE[typeId]?.positions ?? []).map((p) => p.intitule);
+
+// « Situation / Obstacle / Conseil » → ["Situation", "Obstacle", "Conseil"]
+// (même saisie que les mots-clés, mais l'ORDRE compte et les majuscules restent)
+const decouperIntitules = (texte) => String(texte ?? "").split("/").map((x) => x.trim());
+
+// Intitulés à afficher pour un tirage : ceux de l'utilisateur, sinon ceux du
+// modèle (une place laissée vide reprend son intitulé par défaut)
+function intitulesTirage(typeId, intitules = []) {
+  return intitulesParDefaut(typeId).map((defaut, i) => String(intitules?.[i] ?? "").trim() || defaut);
+}
 
 // Date et heure locales au format des champs <input type="datetime-local"> :
 // "2026-11-29T14:30". Ce format se trie aussi dans l'ordre chronologique.
@@ -125,26 +202,26 @@ function nouveauTirage(jeu = "rws") {
   return { date: dateLocaleTirage(), jeu, typeTirage: "libre", intention: "", cartes: [], echo: "", tags: [] };
 }
 
-// Première position libre (1 à 10), ou null si le tirage est complet
-function premierePositionLibre(cartes) {
+// Première position libre (1 à max), ou null si le tirage est complet
+function premierePositionLibre(cartes, max = MAX_CARTES_TIRAGE) {
   const prises = new Set(cartes.map((c) => c.position));
-  for (let p = 1; p <= MAX_CARTES_TIRAGE; p++) if (!prises.has(p)) return p;
+  for (let p = 1; p <= max; p++) if (!prises.has(p)) return p;
   return null;
 }
 
-// Positions propres : chaque carte garde la sienne si elle est valide (1 à 10, pas
+// Positions propres : chaque carte garde la sienne si elle est valide (1 à max, pas
 // déjà prise) ; sinon (ancienne donnée sans position, doublon) elle reçoit la
 // première position libre. Résultat trié par position.
-function placerCartes(cartes) {
+function placerCartes(cartes, max = MAX_CARTES_TIRAGE) {
   const placees = [];
   const aPlacer = [];
   for (const c of cartes) {
     const p = Number(c.position);
-    const valide = Number.isInteger(p) && p >= 1 && p <= MAX_CARTES_TIRAGE && !placees.some((x) => x.position === p);
+    const valide = Number.isInteger(p) && p >= 1 && p <= max && !placees.some((x) => x.position === p);
     (valide ? placees : aPlacer).push({ ...c, position: valide ? p : null });
   }
   for (const c of aPlacer) {
-    const p = premierePositionLibre(placees);
+    const p = premierePositionLibre(placees, max);
     if (p === null) break; // plus de place : la carte est écartée
     placees.push({ ...c, position: p });
   }
@@ -156,20 +233,28 @@ function placerCartes(cartes) {
 // carte, une position fixe et unique par carte.
 function nettoyerTirage(t) {
   const jeu = JEUX_TAROT[t.jeu] ? t.jeu : "rws";
+  const typeTirage = TYPES_TIRAGE[t.typeTirage] ? t.typeTirage : "libre";
   const vues = new Set();
   const cartes = placerCartes(
     (Array.isArray(t.cartes) ? t.cartes : [])
       .filter((c) => c && carteTarot(jeu, c.carteId) && !vues.has(c.carteId) && vues.add(c.carteId))
-      .map((c) => ({ carteId: c.carteId, renversee: c.renversee === true, position: c.position }))
+      .map((c) => ({ carteId: c.carteId, renversee: c.renversee === true, position: c.position })),
+    maxCartesTirage(typeTirage)
   );
-  return {
+  const propre = {
     ...t,
     date: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(t.date ?? "") ? t.date.slice(0, 16) : dateLocaleTirage(),
     jeu,
-    typeTirage: TYPES_TIRAGE[t.typeTirage] ? t.typeTirage : "libre",
+    typeTirage,
     intention: String(t.intention ?? "").trim(),
     cartes,
     echo: String(t.echo ?? "").trim(),
     tags: [...new Set((Array.isArray(t.tags) ? t.tags : []).map((x) => String(x).trim().toLowerCase()).filter(Boolean))],
   };
+  // "intitules" n'est enregistré QUE s'il diffère du modèle : un tirage aux
+  // intitulés par défaut suivra ainsi une future correction du modèle.
+  const intitules = intitulesTirage(typeTirage, Array.isArray(t.intitules) ? t.intitules : []);
+  if (intitules.some((x, i) => x !== intitulesParDefaut(typeTirage)[i])) propre.intitules = intitules;
+  else delete propre.intitules;
+  return propre;
 }

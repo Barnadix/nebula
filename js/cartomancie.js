@@ -27,7 +27,13 @@ function lireBrouillonTirage() {
   }
 }
 // Comme nettoyerTirage, mais sans enlever les espaces en cours de frappe
-const nettoyerBrouillon = (b) => ({ ...nettoyerTirage(b), intention: b.intention ?? "", echo: b.echo ?? "", tagsTexte: b.tagsTexte ?? "" });
+const nettoyerBrouillon = (b) => ({
+  ...nettoyerTirage(b), intention: b.intention ?? "", echo: b.echo ?? "", tagsTexte: b.tagsTexte ?? "",
+  intitulesTexte: b.intitulesTexte ?? intitulesParDefaut(b.typeTirage).join(SEPARATEUR_MOTS_CLES),
+});
+
+// Intitulés des places pendant la saisie (champ « Intitulés des positions »)
+const intitulesEdition = (t) => intitulesTirage(t.typeTirage, decouperIntitules(t.intitulesTexte));
 
 function sauverBrouillonTirage() {
   if (!edition || edition.id) return;
@@ -75,9 +81,18 @@ async function afficherEditeurTirage(zone, { id } = {}) {
         return;
       }
       // placerCartes : chaque carte a bien une position (sécurité pour d'anciennes données)
-      edition = { id, tirage: { ...t, cartes: placerCartes(t.cartes.map((c) => ({ ...c }))), tagsTexte: texteMotsCles(t.tags) }, modifie: false };
+      edition = {
+        id,
+        tirage: {
+          ...t,
+          cartes: placerCartes(t.cartes.map((c) => ({ ...c })), maxCartesTirage(t.typeTirage)),
+          tagsTexte: texteMotsCles(t.tags),
+          intitulesTexte: intitulesTirage(t.typeTirage, t.intitules).join(SEPARATEUR_MOTS_CLES),
+        },
+        modifie: false,
+      };
     } else {
-      edition = { id: null, tirage: lireBrouillonTirage() ?? { ...nouveauTirage(), tagsTexte: "" }, modifie: false };
+      edition = { id: null, tirage: lireBrouillonTirage() ?? { ...nouveauTirage(), tagsTexte: "", intitulesTexte: "" }, modifie: false };
     }
   }
   gardeSortie = confirmerSortieTirage;
@@ -152,9 +167,18 @@ async function afficherEditeurTirage(zone, { id } = {}) {
   choixType.value = t.typeTirage;
   const aideType = creer("small", "aide-champ", TYPES_TIRAGE[t.typeTirage].description);
   choixType.addEventListener("change", () => {
+    // Un modèle a un nombre de places fixe : les cartes posées au-delà sont retirées (après accord)
+    const max = maxCartesTirage(choixType.value);
+    const enTrop = t.cartes.filter((c) => c.position > max).length;
+    if (enTrop && !confirm(`Ce modèle n'a que ${max} places : ${enTrop} carte${enTrop > 1 ? "s" : ""} posée${enTrop > 1 ? "s" : ""} au-delà de la position ${max} ${enTrop > 1 ? "seront retirées" : "sera retirée"}. Continuer ?`)) {
+      choixType.value = t.typeTirage;
+      return;
+    }
     t.typeTirage = choixType.value;
-    aideType.textContent = TYPES_TIRAGE[t.typeTirage].description;
+    t.cartes = t.cartes.filter((c) => c.position <= max);
+    t.intitulesTexte = intitulesParDefaut(t.typeTirage).join(SEPARATEUR_MOTS_CLES);
     marquerModifie();
+    rendre(); // la page change de forme (disposition, champ des intitulés)
   });
 
   const champType = champEtiquete("Type de tirage", choixType);
@@ -179,8 +203,33 @@ async function afficherEditeurTirage(zone, { id } = {}) {
   const btnMatrice = bouton("Choisir les cartes", "btn-discret", ouvrirChoixCartes);
   btnMatrice.prepend(icone("cartes"));
   enteteCartes.append(titreCartes, btnMatrice);
+  blocCartes.append(enteteCartes);
+
+  // Intitulés des places (modèles seulement) : saisis comme les mots-clés,
+  // séparés par des « / », dans l'ordre des positions
+  if (TYPES_TIRAGE[t.typeTirage].positions) {
+    const intitules = creer("input");
+    intitules.autocomplete = "off";
+    intitules.value = t.intitulesTexte ?? "";
+    intitules.placeholder = intitulesParDefaut(t.typeTirage).join(SEPARATEUR_MOTS_CLES);
+    intitules.addEventListener("input", () => {
+      t.intitulesTexte = intitules.value;
+      marquerModifie();
+      dessinerCartesTirage(); // les intitulés au-dessus des cartes suivent la frappe
+    });
+    const parDefaut = bouton("Intitulés par défaut", "btn-discret btn-petit", () => {
+      intitules.value = t.intitulesTexte = intitulesParDefaut(t.typeTirage).join(SEPARATEUR_MOTS_CLES);
+      marquerModifie();
+      dessinerCartesTirage();
+    });
+    const ligne = creer("div", "ligne-intitules");
+    ligne.append(intitules, parDefaut);
+    blocCartes.append(champEtiquete("Intitulés des positions", ligne,
+      creer("small", null, "dans l'ordre des positions, séparés par des / (une place vide garde l'intitulé par défaut)")));
+  }
+
   zoneCartesTirage = creer("div", "tirage-cartes");
-  blocCartes.append(enteteCartes, zoneCartesTirage);
+  blocCartes.append(zoneCartesTirage);
   dessinerCartesTirage(titreCartes);
 
   // --- L'Écho de l'Univers ---
@@ -237,11 +286,28 @@ function dessinerCartesTirage(titre = null) {
   const zone = zoneCartesTirage;
   if (!zone) return;
   titre ??= zone.parentElement?.querySelector(".tirage-bloc-entete h2");
-  if (titre) titre.textContent = `Les cartes du tirage · ${t.cartes.length} / ${MAX_CARTES_TIRAGE}`;
+  const max = maxCartesTirage(t.typeTirage);
+  if (titre) titre.textContent = `Les cartes du tirage · ${t.cartes.length} / ${max}`;
+
+  const parPosition = new Map(t.cartes.map((c) => [c.position, c]));
+  const type = TYPES_TIRAGE[t.typeTirage];
+
+  // --- Modèle : chaque place à sa case de la grille, avec son intitulé ---
+  if (type.positions) {
+    const intitules = intitulesEdition(t);
+    const libre = premierePositionLibre(t.cartes, max);
+    zone.className = "tirage-cartes disposition-modele";
+    remplirModele(zone, type, intitules, (p) =>
+      parPosition.has(p)
+        ? blocCartePosee(parPosition.get(p))
+        : emplacementLibre(p, p === libre ? "Choisir la carte" : "Place libre"));
+    return;
+  }
+  zone.className = "tirage-cartes";
+  zone.removeAttribute("style");
 
   // On parcourt les positions 1 → dernière occupée : une position sans carte
   // (carte retirée) s'affiche comme une PLACE LIBRE, qu'on peut toucher.
-  const parPosition = new Map(t.cartes.map((c) => [c.position, c]));
   const derniere = Math.max(0, ...t.cartes.map((c) => c.position));
   const elements = [];
   for (let p = 1; p <= derniere; p++) {
@@ -253,6 +319,60 @@ function dessinerCartesTirage(titre = null) {
     elements.push(emplacementLibre(libre, t.cartes.length ? "Ajouter une carte" : "Choisir la 1ʳᵉ carte"));
   }
   zone.replaceChildren(...elements);
+}
+
+// --- Modèles de tirage (partagé avec la fiche des Archives) ---
+// La zone devient une grille de "colonnes × lignes" cases (voir TYPES_TIRAGE)
+function appliquerGrille(zone, type) {
+  zone.style.setProperty("--colonnes", type.colonnes);
+  zone.style.setProperty("--lignes", type.lignes);
+}
+// Remplit la zone avec les places du modèle. construire(p) fabrique la carte
+// (ou la place libre) de la position p : la page du tirage et la fiche des
+// Archives ont chacune la leur, la mise en page est commune.
+//
+// Chaque case : l'intitulé AU-DESSUS de la carte. Chaque ligne du modèle occupe
+// 2 lignes de grille (intitulés, puis cartes) : toutes les cartes d'une ligne
+// commencent à la même hauteur, même si les intitulés font 1 ou 3 lignes.
+//
+// Carte « traverse » (croix celtique, position 2) : dessinée PAR-DESSUS la carte
+// de sa case, couchée ; son nom et ses boutons passent sous la carte du dessous.
+function remplirModele(zone, type, intitules, construire) {
+  appliquerGrille(zone, type);
+  const enfants = [];
+  type.positions.forEach((pos, i) => {
+    if (pos.traverse) return; // dessinée avec la carte qu'elle croise
+    const croisees = type.positions
+      .map((q, j) => ({ q, p: j + 1 }))
+      .filter(({ q }) => q.traverse && q.colonne === pos.colonne && q.ligne === pos.ligne);
+
+    const titre = creer("span", "position-intitule");
+    let contenu = construire(i + 1);
+    if (!croisees.length) {
+      titre.textContent = intitules[i];
+    } else {
+      // « 1 · Sujet de la question » / « 2 · Difficulté ou obstacle »
+      titre.append(creer("span", null, `${i + 1} · ${intitules[i]}`));
+      const pile = creer("div", "pile-croisee");
+      pile.append(contenu);
+      for (const { p } of croisees) {
+        titre.append(creer("span", null, `${p} · ${intitules[p - 1]}`));
+        const dessus = construire(p);
+        dessus.classList.add("croisee");
+        const legende = creer("div", "legende-croisee");
+        legende.append(creer("span", "legende-numero", String(p)));
+        legende.append(...dessus.querySelectorAll(":scope > .position-nom, :scope > .position-outils"));
+        pile.append(dessus, legende);
+      }
+      contenu = pile;
+    }
+    for (const [el, ligne] of [[titre, pos.ligne * 2 - 1], [contenu, pos.ligne * 2]]) {
+      el.style.gridColumn = String(pos.colonne);
+      el.style.gridRow = String(ligne);
+    }
+    enfants.push(titre, contenu);
+  });
+  zone.replaceChildren(...enfants);
 }
 
 // Un emplacement vide numéroté (en pointillés) : le toucher ouvre la matrice
@@ -372,12 +492,15 @@ function remplirGrilleCartes() {
   const jeu = JEUX_TAROT[t.jeu];
   const texte = normaliser(dlgCartes.querySelector(".choix-recherche").value);
   const positions = new Map(t.cartes.map((c) => [c.carteId, c.position]));
-  const libre = premierePositionLibre(t.cartes);
+  const max = maxCartesTirage(t.typeTirage);
+  const libre = premierePositionLibre(t.cartes, max);
+  // Avec un modèle, on rappelle le sens de la prochaine place : « 2 – Présent »
+  const intitule = libre !== null && TYPES_TIRAGE[t.typeTirage].positions ? ` – ${intitulesEdition(t)[libre - 1]}` : "";
 
   dlgCartes.querySelector(".choix-compteur").textContent =
     libre !== null
-      ? `Prochaine position : ${libre} · ${t.cartes.length} / ${MAX_CARTES_TIRAGE} cartes`
-      : `Tirage complet (${MAX_CARTES_TIRAGE} cartes)`;
+      ? `Prochaine position : ${libre}${intitule} · ${t.cartes.length} / ${max} cartes`
+      : `Tirage complet (${max} cartes)`;
   dlgCartes.querySelectorAll(".filtre").forEach((b) => b.classList.toggle("actif", b.dataset.famille === filtreFamille));
 
   const cartes = jeu.cartes.filter(
@@ -424,7 +547,7 @@ function basculerCarte(carteId) {
   if (t.cartes.some((c) => c.carteId === carteId)) {
     retirerCarte(carteId);
   } else {
-    const position = premierePositionLibre(t.cartes);
+    const position = premierePositionLibre(t.cartes, maxCartesTirage(t.typeTirage));
     if (position === null) return; // tirage complet
     t.cartes.push({ carteId, renversee: false, position });
     t.cartes.sort((a, b) => a.position - b.position);
@@ -439,7 +562,11 @@ function basculerCarte(carteId) {
 // ======================================================
 async function enregistrerTirageEnCours() {
   const message = document.querySelector(".message-tirage");
-  const propre = nettoyerTirage({ ...edition.tirage, tags: lireTags(edition.tirage.tagsTexte ?? "") });
+  const propre = nettoyerTirage({
+    ...edition.tirage,
+    tags: lireTags(edition.tirage.tagsTexte ?? ""),
+    intitules: decouperIntitules(edition.tirage.intitulesTexte),
+  });
   if (!propre.cartes.length) {
     if (message) {
       message.textContent = "Pose au moins une carte avant d'enregistrer.";
@@ -448,6 +575,7 @@ async function enregistrerTirageEnCours() {
     return;
   }
   delete propre.tagsTexte;
+  delete propre.intitulesTexte;
   const id = edition.id ?? genererId("tir");
   try {
     await enregistrer("tirages", { ...propre, id });
@@ -477,7 +605,7 @@ async function enregistrerTirageEnCours() {
 function recommencerTirage() {
   if (!brouillonVide(edition.tirage) && !confirm("Effacer ce brouillon et recommencer un tirage vide ?")) return;
   effacerBrouillonTirage();
-  edition = { id: null, tirage: { ...nouveauTirage(), tagsTexte: "" }, modifie: false };
+  edition = { id: null, tirage: { ...nouveauTirage(), tagsTexte: "", intitulesTexte: "" }, modifie: false };
   rendre();
 }
 

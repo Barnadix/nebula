@@ -34,7 +34,9 @@ const texteMois = (cleMois) => majuscule(formatMois.format(new Date(cleMois + "-
 // Tous les textes d'un tirage où chercher (accents et majuscules ignorés)
 function texteRecherchableTirage(t) {
   const noms = t.cartes.map((c) => carteTarot(t.jeu, c.carteId)?.nom ?? "");
-  return normaliser([t.intention, t.echo, ...(t.tags ?? []), ...noms].join(" "));
+  // + les intitulés changés par l'utilisateur (ex. « Obstacle ») ; ceux par
+  // défaut, communs à tous les tirages du modèle, n'apporteraient rien
+  return normaliser([t.intention, t.echo, ...(t.tags ?? []), ...noms, ...(t.intitules ?? [])].join(" "));
 }
 
 // Le tirage passe-t-il les filtres ?
@@ -76,8 +78,14 @@ function carteTirage(t, terme = "") {
   carte.type = "button";
   carte.addEventListener("click", () => naviguer("tirageFiche", { id: t.id }));
 
-  carte.append(
+  // En-tête : la date à gauche, le type de tirage à droite (« En croix »…)
+  const entete = creer("span", "carte-tirage-entete");
+  entete.append(
     creer("span", "carte-cat", texteDate(t)),
+    creer("span", "carte-type-tirage", (TYPES_TIRAGE[t.typeTirage] ?? TYPES_TIRAGE.libre).nom)
+  );
+  carte.append(
+    entete,
     creer("span", "carte-titre", t.intention || "Tirage sans intention"),
     miniCartesTirage(t)
   );
@@ -295,31 +303,41 @@ async function afficherFicheTirage(zone, { id }) {
   zone.append(fiche);
 }
 
-// Mise en page des cartes. Aujourd'hui : en ligne, par position (places libres
-// visibles). Quand un type de tirage aura des "positions" (modèles de Raphaël),
-// on placera ici chaque carte à son emplacement du modèle.
+// Mise en page des cartes :
+//   - tirage libre : en ligne, par position (places libres visibles) ;
+//   - modèle (3 cartes, croix…) : chaque carte à sa case, avec son intitulé au-dessus.
 function dispositionTirage(t) {
-  const conteneur = creer("div", "disposition disposition-libre");
   const parPosition = new Map(t.cartes.map((c) => [c.position, c]));
-  const derniere = Math.max(0, ...t.cartes.map((c) => c.position));
-  for (let p = 1; p <= derniere; p++) {
-    const pose = parPosition.get(p);
-    const carte = pose && carteTarot(t.jeu, pose.carteId);
-    const bloc = creer("figure", "position" + (pose?.renversee ? " renversee" : "") + (carte ? "" : " position-absente"));
-    bloc.append(creer("span", "position-numero", String(p)));
-    const image = creer("div", "position-image");
-    if (carte) {
-      const img = creer("img");
-      img.src = carte.image;
-      img.alt = carte.nom + (pose.renversee ? " (renversée)" : "");
-      image.append(img);
-    }
-    const legende = creer("figcaption", "position-nom", carte ? carte.nom : "Position libre");
-    if (pose?.renversee) legende.append(creer("small", null, "renversée"));
-    bloc.append(image, legende);
-    conteneur.append(bloc);
+  const type = TYPES_TIRAGE[t.typeTirage];
+
+  if (type?.positions) {
+    const conteneur = creer("div", "disposition disposition-modele");
+    remplirModele(conteneur, type, intitulesTirage(t.typeTirage, t.intitules), (p) => figureCarte(t, p, parPosition.get(p)));
+    return conteneur;
   }
+
+  const conteneur = creer("div", "disposition disposition-libre");
+  const derniere = Math.max(0, ...t.cartes.map((c) => c.position));
+  for (let p = 1; p <= derniere; p++) conteneur.append(figureCarte(t, p, parPosition.get(p)));
   return conteneur;
+}
+
+// Une carte de la fiche (ou une place restée libre)
+function figureCarte(t, p, pose) {
+  const carte = pose && carteTarot(t.jeu, pose.carteId);
+  const bloc = creer("figure", "position" + (pose?.renversee ? " renversee" : "") + (carte ? "" : " position-absente"));
+  bloc.append(creer("span", "position-numero", String(p)));
+  const image = creer("div", "position-image");
+  if (carte) {
+    const img = creer("img");
+    img.src = carte.image;
+    img.alt = carte.nom + (pose.renversee ? " (renversée)" : "");
+    image.append(img);
+  }
+  const legende = creer("figcaption", "position-nom", carte ? carte.nom : "Position libre");
+  if (pose?.renversee) legende.append(creer("small", null, "renversée"));
+  bloc.append(image, legende);
+  return bloc;
 }
 
 async function supprimerTirageDepuisFiche(t) {
