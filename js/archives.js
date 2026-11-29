@@ -283,7 +283,7 @@ async function afficherFicheTirage(zone, { id }) {
   const actions = creer("div", "fiche-actions");
   const btnModifier = bouton("Modifier", "", () => naviguer("tirage", { id: t.id }));
   btnModifier.prepend(icone("crayon"));
-  actions.append(btnModifier, bouton("Supprimer", "btn-danger", () => supprimerTirageDepuisFiche(t)));
+  actions.append(btnModifier, boutonPdf(() => pdfTirage(t)), bouton("Supprimer", "btn-danger", () => supprimerTirageDepuisFiche(t)));
   fiche.append(actions);
 
   // Les cartes, à leur position (mise en page selon le type de tirage)

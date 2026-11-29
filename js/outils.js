@@ -135,6 +135,7 @@ const ICONES = {
   chevron: '<path d="M9 6l6 6-6 6"/>',
   crayon: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   croix: '<path d="M6 6l12 12M18 6L6 18"/>',
+  pdf: '<path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5"/><path d="M12 11v6M9 14l3 3 3-3"/>',
 };
 function icone(nom) {
   return svg(`<svg viewBox="0 0 24 24" class="icone" aria-hidden="true">${ICONES[nom]}</svg>`);

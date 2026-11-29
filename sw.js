@@ -49,6 +49,8 @@ const FICHIERS = [
   "js/tarot.js",
   "js/cartomancie.js",
   "js/archives.js",
+  "js/pdf.js",
+  "js/lib/jspdf.umd.min.js",   // outil PDF (≈ 420 Ko), pour créer des PDF hors ligne
   "js/app.js",
   "icones/icone.svg",
   "icones/icone-192.png",

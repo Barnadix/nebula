@@ -170,7 +170,7 @@ async function afficherFiche(type, zone, { id }) {
   const actions = creer("div", "fiche-actions");
   const btnModifier = bouton("Modifier", "", () => ouvrirFormulaireFiche(type, fiche));
   btnModifier.prepend(icone("crayon"));
-  actions.append(btnModifier, bouton("Supprimer", "btn-danger", () => supprimerFiche(type, fiche)));
+  actions.append(btnModifier, boutonPdf(() => pdfFiche(type, fiche)), bouton("Supprimer", "btn-danger", () => supprimerFiche(type, fiche)));
   article.append(actions);
 
   if (fiche[T.champTexte]) article.append(bloc(T.titreTexte, fiche[T.champTexte]));
