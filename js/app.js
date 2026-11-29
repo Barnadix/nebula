@@ -476,10 +476,10 @@ function fermerMenuMobile({ rendreFocus = false } = {}) {
 btnMenu.addEventListener("click", () => (menuOuvert() ? fermerMenuMobile() : ouvrirMenuMobile()));
 voileMenu.addEventListener("click", () => fermerMenuMobile());
 
-// Une page choisie (entrée du menu, logo) → le tiroir se referme.
+// Une page choisie (entrée du menu, logo, ⚙ Paramètres) → le tiroir se referme.
 // Un clic sur un TITRE de groupe (déplier / replier) le laisse ouvert.
 sidebar.addEventListener("click", (e) => {
-  if (e.target.closest(".sous-menu-item, #logo")) fermerMenuMobile();
+  if (e.target.closest(".sous-menu-item, #logo, #btn-parametres")) fermerMenuMobile();
 });
 
 // Échap → fermer (sauf si une fenêtre de formulaire est ouverte : elle passe avant)

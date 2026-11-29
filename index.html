@@ -45,7 +45,8 @@
           <!-- Synchronisation GitHub (synchro.js) : un clic = synchroniser maintenant -->
           <button type="button" id="etat-synchro" class="etat-synchro off" title="Cliquer pour synchroniser maintenant">Synchronisation non configurée</button>
           <button type="button" id="btn-parametres" class="pied-parametres" title="Paramètres" aria-label="Paramètres">
-            <svg viewBox="0 0 24 24" class="icone" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+            <!-- Roue crantée : 8 crans rectangulaires + moyeu -->
+            <svg viewBox="0 0 24 24" class="icone" aria-hidden="true"><path stroke-linejoin="round" d="M10.2 5.24L10.2 2.2L13.8 2.2L13.8 5.24A7 7 0 0 1 15.51 5.94L17.66 3.8L20.2 6.34L18.06 8.49A7 7 0 0 1 18.76 10.2L21.8 10.2L21.8 13.8L18.76 13.8A7 7 0 0 1 18.06 15.51L20.2 17.66L17.66 20.2L15.51 18.06A7 7 0 0 1 13.8 18.76L13.8 21.8L10.2 21.8L10.2 18.76A7 7 0 0 1 8.49 18.06L6.34 20.2L3.8 17.66L5.94 15.51A7 7 0 0 1 5.24 13.8L2.2 13.8L2.2 10.2L5.24 10.2A7 7 0 0 1 5.94 8.49L3.8 6.34L6.34 3.8L8.49 5.94A7 7 0 0 1 10.2 5.24Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
         <p id="pied-mentions" class="pied-mentions"></p>
@@ -142,6 +143,17 @@
   <dialog id="dialogue-rituel" class="dialogue dialogue-large">
     <form id="form-rituel" novalidate>
       <h2 id="titre-dialogue-rituel">Nouveau rituel</h2>
+
+      <!-- Image du rituel (sigil, symbole…) : rituels seulement, cachée pour les recettes -->
+      <div id="champ-image-fiche" class="champ-photo">
+        <div id="apercu-image-fiche" class="apercu-photo apercu-sigil"></div>
+        <div class="champ-photo-actions">
+          <label for="input-image-fiche" class="btn btn-discret">Choisir une image…</label>
+          <input type="file" id="input-image-fiche" accept="image/*" hidden>
+          <button type="button" id="btn-retirer-image-fiche" class="btn btn-discret">Retirer l'image</button>
+          <small>Un sigil, un symbole… (photo ou fichier). Sans image, le symbole des rituels est affiché.</small>
+        </div>
+      </div>
 
       <label>Nom *
         <input name="nom" autocomplete="off">

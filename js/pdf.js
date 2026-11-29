@@ -280,9 +280,25 @@ async function pdfFiche(type, fiche) {
   const doc = new JsPDF({ unit: "mm", format: "a4" });
   const p = new PagePdf(doc);
 
-  p.surtitre(T.surtitre);
-  p.titre(fiche.nom);
-  p.motsCles(fiche.motsCles);
+  if (T.image && typeof fiche.image === "string" && fiche.image.startsWith("data:image/")) {
+    // Rituel avec image (sigil) : l'image en couleur à gauche, le titre à droite
+    const cote = 48;
+    try {
+      const img = await chargerImage(fiche.image);
+      const rapport = img.naturalHeight / img.naturalWidth;
+      const h = Math.min(cote, cote * rapport), l = h / rapport;
+      doc.addImage(fiche.image, "JPEG", p.marge + (cote - l) / 2, p.y + (cote - h) / 2, l, h);
+    } catch { /* image illisible : on continue sans */ }
+    const yDebut = p.y, x = p.marge + cote + 8, largeur = p.largeur - cote - 8;
+    p.paragraphe(T.surtitre.toUpperCase(), { taille: 8.5, style: "bold", couleur: COULEURS_PDF.accent, x, largeur });
+    p.titre(fiche.nom, largeur, x);
+    p.motsCles(fiche.motsCles, x, largeur);
+    p.y = Math.max(p.y, yDebut + cote) + 2;
+  } else {
+    p.surtitre(T.surtitre);
+    p.titre(fiche.nom);
+    p.motsCles(fiche.motsCles);
+  }
 
   if (fiche[T.champTexte]) { p.section(T.titreTexte); p.paragraphe(fiche[T.champTexte]); }
   if (fiche.ingredients?.length) {

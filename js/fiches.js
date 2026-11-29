@@ -26,6 +26,8 @@ const TYPES_FICHE = {
     libelleForm: "Description / objectif",
     leNom: "le rituel",
     unNom: "Un rituel",
+    image: true,                 // une image (sigil…) peut accompagner le rituel
+    icone: "livre",              // symbole par défaut (le même que dans le menu)
   },
   recette: {
     magasin: "recettes",
@@ -55,7 +57,17 @@ function carteFiche(fiche, type, objetsParId, terme = "") {
   carte.type = "button";
   carte.addEventListener("click", () => naviguer(T.vueFiche, { id: fiche.id }));
 
-  carte.append(creer("span", "carte-titre", fiche.nom));
+  // Rituel avec une image (sigil…) : petite vignette à côté du titre.
+  // Sans image, rien (le symbole par défaut n'apporterait rien sur la carte).
+  if (T.image && fiche.image) {
+    const ligne = creer("span", "carte-titre-image");
+    const v = creer("span", "vignette-sigil");
+    v.append(visuelFiche(fiche, type));
+    ligne.append(v, creer("span", "carte-titre", fiche.nom));
+    carte.append(ligne);
+  } else {
+    carte.append(creer("span", "carte-titre", fiche.nom));
+  }
   if (fiche[T.champTexte]) carte.append(creer("p", "resume", fiche[T.champTexte]));
 
   let motsCles = fiche.motsCles ?? [];
@@ -157,16 +169,32 @@ async function afficherFiche(type, zone, { id }) {
   const categoriesParId = indexerParId(categories);
 
   const article = creer("article", "fiche-rituel");
-  article.append(creer("p", "surtitre", T.surtitre), creer("h1", null, fiche.nom));
+  // En-tête : (rituel) image ou symbole à gauche, puis titre, mots-clés et boutons
+  const entete = creer("div", T.image ? "entete-fiche-image" : "");
+  const infos = creer("div");
+  infos.append(creer("p", "surtitre", T.surtitre), creer("h1", null, fiche.nom));
   if (fiche.motsCles?.length) {
-    article.append(dessinerTags(creer("div", "tags"), fiche.motsCles, { classe: "mot-cle", cliquable: true }));
+    infos.append(dessinerTags(creer("div", "tags"), fiche.motsCles, { classe: "mot-cle", cliquable: true }));
   }
 
   const actions = creer("div", "fiche-actions");
   const btnModifier = bouton("Modifier", "", () => ouvrirFormulaireFiche(type, fiche));
   btnModifier.prepend(icone("crayon"));
   actions.append(btnModifier, boutonPdf(() => pdfFiche(type, fiche)), bouton("Supprimer", "btn-danger", () => supprimerFiche(type, fiche)));
-  article.append(actions);
+  infos.append(actions);
+
+  if (T.image) {
+    const image = creer(fiche.image ? "button" : "div", "image-fiche" + (fiche.image ? " avec-image" : ""));
+    image.append(visuelFiche(fiche, type));
+    if (fiche.image) {
+      image.type = "button";
+      image.title = "Voir l'image en grand";
+      image.addEventListener("click", () => ouvrirImagePleinEcran(fiche.image, `Image du rituel « ${fiche.nom} »`));
+    }
+    entete.append(image);
+  }
+  entete.append(infos);
+  article.append(entete);
 
   if (fiche[T.champTexte]) article.append(bloc(T.titreTexte, fiche[T.champTexte]));
 
@@ -323,6 +351,12 @@ async function ouvrirFormulaireFiche(type, fiche = null, nomParDefaut = "") {
   const ingredients = fiche?.ingredients?.length ? fiche.ingredients : [undefined];
   ingredients.forEach((i) => ajouterLigneIngredient(i));
 
+  // Image (rituels seulement)
+  imageFicheEnCours = fiche?.image ?? null;
+  inputImageFiche.value = "";
+  document.getElementById("champ-image-fiche").hidden = !T.image;
+  afficherApercuImageFiche();
+
   dessinerTags(document.getElementById("apercu-mots-cles"), lireTags(champsFiche.motsCles.value), { classe: "mot-cle" });
   btnSupprimerFiche.hidden = !fiche;
   zoneErreurFiche.textContent = "";
@@ -342,6 +376,63 @@ champsFiche.motsCles.addEventListener("input", () => {
 document.getElementById("btn-ajouter-ingredient").addEventListener("click", () => {
   ajouterLigneIngredient().focus();
 });
+
+// --- Image du rituel (sigil…) -------------------------
+// Même principe que la photo d'un élément : réduite à 640 px, rangée dans la
+// fiche en texte "data:image/jpeg…" (synchronisée et exportée avec elle).
+const inputImageFiche = document.getElementById("input-image-fiche");
+let imageFicheEnCours = null;
+
+// Image d'un rituel : la sienne, sinon le symbole des rituels (comme dans le menu)
+function visuelFiche(fiche, type = "rituel") {
+  if (typeof fiche?.image === "string" && fiche.image.startsWith("data:image/")) {
+    const img = creer("img");
+    img.src = fiche.image;
+    img.alt = fiche.nom ? `Image du rituel « ${fiche.nom} »` : "Image du rituel";
+    return img;
+  }
+  const defaut = creer("span", "symbole-defaut");
+  defaut.append(icone(TYPES_FICHE[type].icone ?? "livre"));
+  return defaut;
+}
+
+function afficherApercuImageFiche() {
+  document.getElementById("apercu-image-fiche").replaceChildren(visuelFiche({ image: imageFicheEnCours }));
+  document.getElementById("btn-retirer-image-fiche").hidden = !imageFicheEnCours;
+}
+
+inputImageFiche.addEventListener("change", async () => {
+  const fichier = inputImageFiche.files[0];
+  if (!fichier) return;
+  try {
+    imageFicheEnCours = await redimensionnerImage(fichier);
+    zoneErreurFiche.textContent = "";
+  } catch {
+    zoneErreurFiche.textContent = "Cette image n'a pas pu être lue. Essaie un fichier JPG ou PNG.";
+  }
+  afficherApercuImageFiche();
+});
+
+document.getElementById("btn-retirer-image-fiche").addEventListener("click", () => {
+  imageFicheEnCours = null;
+  inputImageFiche.value = "";
+  afficherApercuImageFiche();
+});
+
+// Image en plein écran (un clic ou Échap la referme)
+let dlgImage = null;
+function ouvrirImagePleinEcran(src, texte) {
+  if (!dlgImage) {
+    dlgImage = creer("dialog", "dialogue-image");
+    dlgImage.addEventListener("click", () => dlgImage.close());
+    document.body.append(dlgImage);
+  }
+  const img = creer("img");
+  img.src = src;
+  img.alt = texte;
+  dlgImage.replaceChildren(img);
+  dlgImage.showModal();
+}
 
 // --- Enregistrer --------------------------------------
 formFiche.addEventListener("submit", async (e) => {
@@ -372,6 +463,10 @@ formFiche.addEventListener("submit", async (e) => {
     notes: champsFiche.notes.value.trim(),
     sources: lireLignes(champsFiche.sources.value),
   };
+  if (T.image) {
+    if (imageFicheEnCours) fiche.image = imageFicheEnCours;
+    else delete fiche.image;
+  }
 
   try {
     await enregistrer(T.magasin, fiche);

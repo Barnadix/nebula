@@ -152,7 +152,12 @@ function redimensionnerImage(fichier, max = 640) {
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(img.width * ratio);
       canvas.height = Math.round(img.height * ratio);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const ctx = canvas.getContext("2d");
+      // Fond blanc : une image PNG transparente (ex. sigil noir sur fond vide)
+      // deviendrait NOIRE sur noir une fois convertie en JPEG
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
       resolve(canvas.toDataURL("image/jpeg", 0.85));
     };

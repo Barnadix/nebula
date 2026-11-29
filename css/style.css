@@ -676,6 +676,30 @@ button.tag:hover { filter: brightness(1.15); }
 .fiche h1 { margin: 0.1rem 0 0.6rem; font-size: 2.2rem; line-height: 1.15; }
 /* Fiche rituel : une seule colonne, largeur de lecture confortable */
 .fiche-rituel { max-width: 900px; }
+
+/* Image d'un rituel (sigil…) : à gauche du titre ; montrée ENTIÈRE (contain), sur fond clair */
+.entete-fiche-image { display: grid; grid-template-columns: 150px 1fr; gap: 1.6rem; align-items: start; }
+.image-fiche {
+  aspect-ratio: 1; width: 100%; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--bord); border-radius: 20px; overflow: hidden;
+  background: var(--fond-carte);
+}
+.image-fiche.avec-image { background: #f4ede0; cursor: zoom-in; }
+.image-fiche.avec-image:hover { border-color: var(--accent); }
+.image-fiche img, .apercu-sigil img, .vignette-sigil img { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* Symbole par défaut (le même que dans le menu) */
+.symbole-defaut { display: grid; place-items: center; width: 100%; height: 100%; color: var(--accent); opacity: 0.7; }
+.symbole-defaut .icone { width: 46%; height: 46%; stroke-width: 1.2; }
+.apercu-sigil { background: var(--fond-carte); border: 1px solid var(--bord); }
+.apercu-sigil:has(img) { background: #f4ede0; }
+/* Carte d'un rituel : petite vignette du sigil à côté du titre */
+.carte-titre-image { display: flex; align-items: center; gap: 0.7rem; }
+.vignette-sigil { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: #f4ede0; border: 1px solid var(--bord); }
+/* Plein écran */
+.dialogue-image { padding: 0; border: none; background: transparent; max-width: 94vw; max-height: 92vh; cursor: zoom-out; }
+.dialogue-image::backdrop { background: rgba(15, 12, 10, 0.85); }
+.dialogue-image img { display: block; max-width: 94vw; max-height: 92vh; object-fit: contain; border-radius: 12px; background: #f4ede0; }
 .fiche-rituel h1 { margin: 0.1rem 0 0.6rem; font-size: 2.2rem; line-height: 1.15; }
 .ingredient:disabled { cursor: default; }
 .fiche-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.2rem 0 0; }
@@ -1370,6 +1394,7 @@ button.tag:hover { filter: brightness(1.15); }
   .btn-lune { width: 44px; height: 44px; }
   main { padding: 1.4rem 1rem 3rem; }
   .fiche { grid-template-columns: 1fr; }
+  .entete-fiche-image { grid-template-columns: 96px 1fr; gap: 1rem; }
   .grande-image { max-width: 260px; }
   .banniere-texte, .banniere-accueil .banniere-texte { max-width: 100%; }
   .banniere-art { opacity: 0.25; width: 100%; }
