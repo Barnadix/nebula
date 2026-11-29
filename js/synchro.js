@@ -23,6 +23,11 @@ const INTERVALLE_SYNCHRO = 5 * 60 * 1000;   // ms : vérification régulière qu
 
 let synchroEnCours = false;
 let synchroRedemandee = false;
+// « Bit système prêt » : passe à true quand app.js a ouvert la base (demarrerSynchro).
+// Avant, aucun déclencheur (retour dans l'app, réseau, minuterie) ne lance de synchro :
+// sinon elle lirait une base pas encore ouverte (bug du 29.11.2026 : « null (reading
+// 'transaction') » pendant la mise à jour v3 → v4 de la base sur le téléphone).
+let synchroDemarree = false;
 let minuterieSynchro = null;
 let derniereSynchro = 0;
 
@@ -254,6 +259,7 @@ function appliquerFusion(fusion) {
 //  La synchronisation complète
 // ======================================================
 async function synchroniser() {
+  if (!synchroDemarree || !db) return; // base pas (encore) ouverte : on ne fait rien
   const config = lireConfigSynchro();
   if (!config) return afficherEtatSynchro();
   if (!navigator.onLine) return afficherEtatSynchro("attente", "Hors ligne · synchro au retour du réseau");
@@ -299,7 +305,7 @@ async function synchroniser() {
 }
 
 function programmerSynchro(delai = DELAI_APRES_MODIFICATION) {
-  if (!synchroConfiguree()) return;
+  if (!synchroDemarree || !synchroConfiguree()) return;
   clearTimeout(minuterieSynchro);
   minuterieSynchro = setTimeout(() => {
     minuterieSynchro = null; // plus rien en attente
@@ -414,6 +420,7 @@ setInterval(() => {
 
 // Appelée par app.js au démarrage (base ouverte)
 function demarrerSynchro() {
+  synchroDemarree = true; // la base est ouverte : les déclencheurs peuvent agir
   afficherEtatSynchro();
   if (synchroConfiguree()) synchroniser();
 }

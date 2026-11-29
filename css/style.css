@@ -30,6 +30,24 @@
 
 * { box-sizing: border-box; }
 
+/* Bandeau d'information sur la base (mise à jour en attente, autre fenêtre…) */
+.bandeau-base {
+  position: fixed;
+  left: 50%; bottom: 1rem;
+  z-index: 50;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0.8rem 1.1rem;
+  background: #5a4636;
+  border: 1px solid var(--accent-2);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  color: var(--texte);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 /* L'attribut hidden doit toujours cacher, même un .btn (display: inline-flex) */
 [hidden] { display: none !important; }
 

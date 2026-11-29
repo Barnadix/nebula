@@ -66,18 +66,44 @@ function ouvrirBase() {
       // mis à jour plus tard écraserait les modifications faites ailleurs.
     };
 
-    // Un autre onglet garde l'ancienne version ouverte : la mise à jour attend
+    // Une autre fenêtre (ancienne version) garde la base ouverte : la mise à jour
+    // ATTEND qu'elle la libère. On prévient, mais on n'abandonne pas : dès que la
+    // base est libérée, onsuccess ci-dessous prend le relais tout seul.
     requete.onblocked = () =>
-      reject(new Error("fermez les autres onglets de Nebula, puis rechargez la page (Ctrl + F5)."));
+      afficherBandeauBase("Mise à jour de la base en attente : ferme les autres fenêtres de Nebula (ou l'ancienne version encore ouverte).");
 
     requete.onsuccess = () => {
       db = requete.result;
-      // Si un autre onglet demande une version plus récente, on libère la base
-      db.onversionchange = () => db.close();
+      retirerBandeauBase();
+      // Une version PLUS RÉCENTE de Nebula (autre fenêtre) demande la base :
+      // on la libère tout de suite et on arrête de s'en servir (db = null : la
+      // synchro et l'affichage n'essaient plus de l'utiliser).
+      db.onversionchange = () => {
+        db.close();
+        db = null;
+        afficherBandeauBase("Nebula a été mise à jour dans une autre fenêtre : ferme celle-ci et rouvre l'app.");
+      };
       resolve(db);
     };
     requete.onerror = () => reject(requete.error);
   });
+}
+
+// --- Bandeau d'information sur la base -----------------
+// (créé ici, sans les outils de outils.js : db.js est chargé en premier)
+function afficherBandeauBase(texte) {
+  let bandeau = document.getElementById("bandeau-base");
+  if (!bandeau) {
+    bandeau = document.createElement("p");
+    bandeau.id = "bandeau-base";
+    bandeau.className = "bandeau-base";
+    bandeau.setAttribute("role", "status");
+    document.body.prepend(bandeau);
+  }
+  bandeau.textContent = texte;
+}
+function retirerBandeauBase() {
+  document.getElementById("bandeau-base")?.remove();
 }
 
 // --- Outil interne -------------------------------------
@@ -85,6 +111,10 @@ function ouvrirBase() {
 // une Promise pour pouvoir écrire simplement : await lireTout("objets")
 function executer(magasin, mode, action) {
   return new Promise((resolve, reject) => {
+    if (!db) {
+      reject(new Error("la base n'est pas disponible (mise à jour en cours) : ferme et rouvre l'app"));
+      return;
+    }
     const transaction = db.transaction(magasin, mode);
     const requete = action(transaction.objectStore(magasin));
     requete.onsuccess = () => resolve(requete.result);
