@@ -31,8 +31,7 @@ function carteElement(element, categorie, terme = "") {
 
   let tags = element.tags ?? [];
   if (terme) {
-    const t = normaliser(terme);
-    const trouve = (tag) => normaliser(tag).includes(t);
+    const trouve = (tag) => correspondTerme(tag, terme); // « amour / travail » : les deux comptent
     tags = [...tags.filter(trouve), ...tags.filter((tag) => !trouve(tag))];
   }
   if (tags.length) corps.append(dessinerTags(creer("div", "tags"), tags, { terme, max: 4 }));
@@ -278,7 +277,7 @@ async function ouvrirFormulaireElement(element = null, categorieIdParDefaut = nu
   document.getElementById("titre-dialogue").textContent = element ? "Modifier l'élément" : "Nouvel élément";
   champsElement.nom.value = element?.nom ?? nomParDefaut;
   champsElement.categorieId.value = element?.categorieId ?? categorieIdParDefaut ?? categoriesFormulaire[0]?.id;
-  champsElement.tags.value = (element?.tags ?? []).join(", ");
+  champsElement.tags.value = texteMotsCles(element?.tags);
   champsElement.description.value = element?.description ?? "";
   champsElement.sources.value = (element?.sources ?? []).join("\n");
   champsElement.notes.value = element?.notes ?? "";

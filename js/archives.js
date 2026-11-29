@@ -42,7 +42,11 @@ function tiragePasseFiltres(t, f) {
   if (f.periode && !t.date.startsWith(f.periode)) return false;
   if (f.jeu && t.jeu !== f.jeu) return false;
   for (const tag of f.tags) if (!(t.tags ?? []).includes(tag)) return false;
-  if (f.texte && !texteRecherchableTirage(t).includes(normaliser(f.texte))) return false;
+  // « amour / travail » : CHAQUE terme doit se trouver dans le tirage
+  if (f.texte) {
+    const texte = texteRecherchableTirage(t);
+    if (!termesRecherche(f.texte).every((terme) => texte.includes(terme))) return false;
+  }
   return true;
 }
 
@@ -131,7 +135,7 @@ async function afficherArchives(zone, { tag } = {}) {
 
   const recherche = creer("input", "archives-recherche");
   recherche.type = "search";
-  recherche.placeholder = "Chercher : intention, lecture, carte, tag…";
+  recherche.placeholder = "Chercher : intention, lecture, carte, mot-clé… (ex. amour / travail)";
   recherche.value = filtresArchives.texte;
   recherche.autocomplete = "off";
 
@@ -264,7 +268,7 @@ async function afficherFicheTirage(zone, { id }) {
     for (const tg of t.tags) {
       const b = creer("button", "tag", tg);
       b.type = "button";
-      b.title = `Voir les tirages « ${tg} »`;
+      b.title = `Voir les tirages avec le mot-clé « ${tg} »`;
       b.addEventListener("click", () => naviguer("archives", { tag: tg }));
       tags.append(b);
     }

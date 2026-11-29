@@ -1,0 +1,15 @@
+# ======================================================
+#  Fichiers que GitHub Desktop ne doit JAMAIS publier
+# ======================================================
+# Ce dossier est relié au dépôt PUBLIC « nebula » : tout ce qui y est
+# envoyé est visible par tout le monde.
+
+# Données personnelles : les exports de Nebula (nebula-AAAA-MM-JJ.json)
+# et tout autre fichier .json. (L'app n'utilise aucun .json dans son code :
+# son manifeste s'appelle manifest.webmanifest.)
+*.json
+
+# Fichiers créés automatiquement par Windows ou macOS
+Thumbs.db
+desktop.ini
+.DS_Store

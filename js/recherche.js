@@ -62,8 +62,53 @@ document.addEventListener("keydown", (e) => {
 // ======================================================
 //  Vue « résultats de recherche »
 // ======================================================
+// --- Plusieurs termes : « amour / travail » ---------------
+// Une fiche est retenue si CHAQUE terme s'y trouve (mots-clés, nom, textes).
+// Avec 2 termes ou plus, les fiches dont les mots-clés sont EXACTEMENT ces
+// termes (ni plus, ni moins) passent en premier, dans « Correspondance exacte ».
+
+// Les termes tels que tapés, remis en forme : "amour/Travail" → "amour / Travail"
+const termesAffiches = (texte) => String(texte).split("/").map((s) => s.trim()).filter(Boolean).join(" / ");
+
+// Mots-clés d'une fiche, quel que soit son type (élément / tirage : "tags" ;
+// rituel / recette : "motsCles")
+const motsClesDe = (fiche) => fiche.tags ?? fiche.motsCles ?? [];
+
+// Où chercher, selon le type de fiche
+const TEXTES_RECHERCHABLES = {
+  rituel: (r) => [r.nom, r.objectif, ...(r.motsCles ?? [])],
+  recette: (r) => [r.nom, r.utilisation, ...(r.motsCles ?? [])],
+  element: (o) => [o.nom, ...(o.tags ?? [])],
+  tirage: (t) => [texteRecherchableTirage(t)],
+};
+
+function correspondATousLesTermes(type, fiche, termes) {
+  const textes = TEXTES_RECHERCHABLES[type](fiche).map(normaliser);
+  return termes.every((terme) => textes.some((texte) => texte.includes(terme)));
+}
+
+// Pertinence d'une fiche pour une recherche à plusieurs termes :
+//   exacte    : ses mots-clés sont exactement les termes recherchés ;
+//   identiques: nombre de termes présents tels quels parmi ses mots-clés ;
+//   enTrop    : nombre de ses mots-clés qui ne font pas partie de la recherche.
+function pertinence(fiche, termes) {
+  const mc = [...new Set(motsClesDe(fiche).map(normaliser))];
+  const identiques = termes.filter((t) => mc.includes(t)).length;
+  const enTrop = mc.filter((m) => !termes.includes(m)).length;
+  return { exacte: identiques === termes.length && enTrop === 0, identiques, enTrop };
+}
+
+// Tri : les plus précises d'abord (plus de mots-clés identiques, moins en trop)
+function trierParPertinence(fiches, termes, ordreParDefaut) {
+  return fiches.sort((a, b) => {
+    const pa = pertinence(a, termes), pb = pertinence(b, termes);
+    return pb.identiques - pa.identiques || pa.enTrop - pb.enTrop || ordreParDefaut(a, b);
+  });
+}
+
 async function afficherRecherche(zone, { terme }) {
-  const t = normaliser(terme);
+  const termes = termesRecherche(terme);
+  const plusieurs = termes.length > 1;
   const [rituels, recettes, objets, categories, tirages] = await Promise.all([
     lireTout("rituels"),
     lireTout("recettes"),
@@ -73,33 +118,63 @@ async function afficherRecherche(zone, { terme }) {
   ]);
   trierCategories(categories);
   const objetsParId = indexerParId(objets);
-  const contient = (texte) => normaliser(texte).includes(t);
+  const categoriesParId = indexerParId(categories);
+  const parDate = (a, b) => (a.date < b.date ? 1 : -1);
 
-  const rituelsTrouves = rituels
-    .filter((r) => contient(r.nom) || contient(r.objectif) || (r.motsCles ?? []).some(contient))
-    .sort(parNom);
-  const recettesTrouvees = recettes
-    .filter((r) => contient(r.nom) || contient(r.utilisation) || (r.motsCles ?? []).some(contient))
-    .sort(parNom);
-  const elementsTrouves = objets
-    .filter((o) => contient(o.nom) || (o.tags ?? []).some(contient))
-    .sort(parNom);
-  // Tirages : intention, lecture (Écho), tags et noms des cartes (archives.js)
-  const tiragesTrouves = tirages
-    .filter((tr) => texteRecherchableTirage(tr).includes(t))
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
-  const total = rituelsTrouves.length + recettesTrouvees.length + elementsTrouves.length + tiragesTrouves.length;
+  // Fiches retenues, par type
+  const trouver = (liste, type, ordre) => {
+    const ok = liste.filter((f) => correspondATousLesTermes(type, f, termes));
+    return plusieurs ? trierParPertinence(ok, termes, ordre) : ok.sort(ordre);
+  };
+  let rituelsTrouves = trouver(rituels, "rituel", parNom);
+  let recettesTrouvees = trouver(recettes, "recette", parNom);
+  let elementsTrouves = trouver(objets, "element", parNom);
+  let tiragesTrouves = trouver(tirages, "tirage", parDate);
+
+  // Correspondances exactes (plusieurs termes seulement), sorties de leurs sections
+  const exactes = [];
+  if (plusieurs) {
+    const extraire = (liste, type) =>
+      liste.filter((f) => {
+        if (!pertinence(f, termes).exacte) return true;
+        exactes.push({ type, fiche: f });
+        return false;
+      });
+    rituelsTrouves = extraire(rituelsTrouves, "rituel");
+    recettesTrouvees = extraire(recettesTrouvees, "recette");
+    elementsTrouves = extraire(elementsTrouves, "element");
+    tiragesTrouves = extraire(tiragesTrouves, "tirage");
+  }
+  const total = exactes.length + rituelsTrouves.length + recettesTrouvees.length + elementsTrouves.length + tiragesTrouves.length;
 
   // --- En-tête ---
   const entete = creer("div", "entete-vue");
   const textes = creer("div");
+  const resume = total ? `${total} résultat${total > 1 ? "s" : ""}` : "Aucun résultat";
   textes.append(
-    creer("p", "surtitre", "Recherche"),
-    creer("h1", null, `« ${terme} »`),
-    creer("p", "sous-titre", total ? `${total} résultat${total > 1 ? "s" : ""}` : "Aucun résultat")
+    creer("p", "surtitre", plusieurs ? "Recherche · plusieurs mots-clés" : "Recherche"),
+    creer("h1", null, `« ${termes.length ? termesAffiches(terme) : terme} »`),
+    creer("p", "sous-titre", plusieurs ? `${resume} contenant ${termes.length === 2 ? "les deux" : `les ${termes.length}`} termes` : resume)
   );
   entete.append(textes);
   zone.append(entete);
+
+  // --- Correspondance exacte : en premier, tous types confondus ---
+  if (exactes.length) {
+    const titre = creer("h2", "section-titre", "Correspondance exacte");
+    titre.append(creer("span", "compteur", String(exactes.length)));
+    const aide = creer("p", "aide-exacte", `Fiches dont les mots-clés sont exactement : ${termesAffiches(terme)}.`);
+    const grille = creer("div", "grille-cartes grille-rituels");
+    grille.append(
+      ...exactes.map(({ type, fiche }) => {
+        if (type === "rituel") return carteRituel(fiche, objetsParId, terme);
+        if (type === "recette") return carteRecette(fiche, objetsParId, terme);
+        if (type === "tirage") return carteTirage(fiche, terme);
+        return carteElement(fiche, categoriesParId.get(fiche.categorieId), terme);
+      })
+    );
+    zone.append(titre, aide, grille);
+  }
 
   // --- Aucun résultat : proposer de créer ---
   if (!total) {
@@ -107,17 +182,21 @@ async function afficherRecherche(zone, { terme }) {
     const illu = creer("div", "illu-vide");
     illu.append(illustration(null));
     const boutons = creer("div", "boutons");
-    const btnRituel = bouton("Créer un rituel", "btn-principal", () => ouvrirFormulaireRituel(null, terme));
+    // Nom pré-rempli seulement pour une recherche simple (pas « amour / travail »)
+    const nom = plusieurs ? "" : terme;
+    const btnRituel = bouton("Créer un rituel", "btn-principal", () => ouvrirFormulaireRituel(null, nom));
     btnRituel.prepend(icone("plus"));
-    const btnRecette = bouton("Créer une recette", "", () => ouvrirFormulaireRecette(null, terme));
+    const btnRecette = bouton("Créer une recette", "", () => ouvrirFormulaireRecette(null, nom));
     btnRecette.prepend(icone("plus"));
-    const btnElement = bouton("Créer un élément", "", () => ouvrirFormulaireElement(null, null, terme));
+    const btnElement = bouton("Créer un élément", "", () => ouvrirFormulaireElement(null, null, nom));
     btnElement.prepend(icone("plus"));
     boutons.append(btnRituel, btnRecette, btnElement);
     vide.append(
       illu,
-      creer("h2", null, `Rien ne correspond à « ${terme} »`),
-      creer("p", null, "Vérifiez l'orthographe, essayez un mot plus court, ou créez une nouvelle fiche avec ce nom."),
+      creer("h2", null, `Rien ne correspond à « ${termesAffiches(terme) || terme} »`),
+      creer("p", null, plusieurs
+        ? "Aucune fiche ne contient tous ces termes à la fois. Essaie avec moins de mots-clés."
+        : "Vérifiez l'orthographe, essayez un mot plus court, ou créez une nouvelle fiche avec ce nom."),
       boutons
     );
     zone.append(vide);

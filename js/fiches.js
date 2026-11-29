@@ -60,8 +60,7 @@ function carteFiche(fiche, type, objetsParId, terme = "") {
 
   let motsCles = fiche.motsCles ?? [];
   if (terme) {
-    const t = normaliser(terme);
-    const trouve = (m) => normaliser(m).includes(t);
+    const trouve = (m) => correspondTerme(m, terme); // « amour / travail » : les deux comptent
     motsCles = [...motsCles.filter(trouve), ...motsCles.filter((m) => !trouve(m))];
   }
   if (motsCles.length) carte.append(dessinerTags(creer("div", "tags"), motsCles, { terme, classe: "mot-cle", max: 5 }));
@@ -319,7 +318,7 @@ async function ouvrirFormulaireFiche(type, fiche = null, nomParDefaut = "") {
   document.getElementById("titre-dialogue-rituel").textContent = fiche ? T.modifier : T.nouveau;
   document.getElementById("libelle-texte-fiche").textContent = T.libelleForm;
   champsFiche.nom.value = fiche?.nom ?? nomParDefaut;
-  champsFiche.motsCles.value = (fiche?.motsCles ?? []).join(", ");
+  champsFiche.motsCles.value = texteMotsCles(fiche?.motsCles);
   champsFiche.texte.value = fiche?.[T.champTexte] ?? "";
   champsFiche.etapes.value = (fiche?.etapes ?? []).join("\n");
   champsFiche.notes.value = fiche?.notes ?? "";

@@ -447,6 +447,7 @@ main { padding: 2rem 2.2rem 4rem; max-width: 1200px; width: 100%; }
 .section-titre .compteur { margin-left: 0; }
 
 .vide { color: var(--texte-pale); font-style: italic; }
+.aide-exacte { margin: -0.6rem 0 1rem; color: var(--texte-doux); font-size: 0.88rem; }
 
 /* ---------- Bannière (accueil Rituels) ---------- */
 .banniere {

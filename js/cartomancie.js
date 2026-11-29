@@ -75,7 +75,7 @@ async function afficherEditeurTirage(zone, { id } = {}) {
         return;
       }
       // placerCartes : chaque carte a bien une position (sécurité pour d'anciennes données)
-      edition = { id, tirage: { ...t, cartes: placerCartes(t.cartes.map((c) => ({ ...c }))), tagsTexte: (t.tags ?? []).join(", ") }, modifie: false };
+      edition = { id, tirage: { ...t, cartes: placerCartes(t.cartes.map((c) => ({ ...c }))), tagsTexte: texteMotsCles(t.tags) }, modifie: false };
     } else {
       edition = { id: null, tirage: lireBrouillonTirage() ?? { ...nouveauTirage(), tagsTexte: "" }, modifie: false };
     }
@@ -195,7 +195,7 @@ async function afficherEditeurTirage(zone, { id } = {}) {
 
   // --- Tags ---
   const tags = creer("input");
-  tags.placeholder = "amour, chance, amitié…";
+  tags.placeholder = "amour / chance / amitié…";
   tags.autocomplete = "off";
   tags.value = t.tagsTexte ?? "";
   const apercuTags = creer("div", "tags");
@@ -212,7 +212,7 @@ async function afficherEditeurTirage(zone, { id } = {}) {
     champEtiquete("Intention", intention),
     blocCartes,
     champEtiquete("L'Écho de l'Univers", echo, null, "titre-echo"),
-    champEtiquete("Tags", tags, creer("small", null, "séparés par des virgules")),
+    champEtiquete("Mots-clés", tags, creer("small", null, "séparés par des /")),
     apercuTags
   );
 

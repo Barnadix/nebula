@@ -43,10 +43,34 @@ function normaliser(texte) {
   return (texte ?? "").toString().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 }
 
-// "Amour, protection,  amour" → ["amour", "protection"]
+// --- Mots-clés ------------------------------------------
+// À l'écran : « mots-clés », séparés par des barres obliques « / ».
+// (Dans la base, le champ garde son nom : "tags" pour les éléments et les
+// tirages, "motsCles" pour les rituels et les recettes.)
+// La virgule est encore acceptée comme séparateur de secours, pour qu'une
+// vieille habitude ne crée pas un mot-clé « amour, chance ».
+const SEPARATEUR_MOTS_CLES = " / ";
+
+// "Amour / protection /  amour" → ["amour", "protection"]
 function lireTags(texte) {
-  const tags = texte.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
+  const tags = texte.split(/[\/,]/).map((t) => t.trim().toLowerCase()).filter(Boolean);
   return [...new Set(tags)];
+}
+
+// ["amour", "protection"] → "amour / protection" (pour remplir un champ de formulaire)
+const texteMotsCles = (liste) => (liste ?? []).join(SEPARATEUR_MOTS_CLES);
+
+// Texte tapé dans une recherche → liste de termes : "amour/Travail" → ["amour", "travail"]
+// (sans accents ni majuscules, grâce à normaliser). Un seul terme si pas de « / ».
+function termesRecherche(texte) {
+  return [...new Set(String(texte ?? "").split("/").map(normaliser).filter(Boolean))];
+}
+
+// Un texte contient-il l'un des termes recherchés ? (sert au surlignage)
+// correspondTerme("Amour de soi", "amour / travail") → true
+function correspondTerme(texte, recherche) {
+  const t = normaliser(texte);
+  return termesRecherche(recherche).some((terme) => t.includes(terme));
 }
 
 // Une valeur par ligne, lignes vides ignorées
@@ -57,12 +81,12 @@ function lireLignes(texte) {
 // Dessine des pastilles de tags. Les tags qui contiennent "terme" sont surlignés.
 // Si "cliquable" est vrai, un clic sur un tag lance une recherche sur ce tag.
 function dessinerTags(conteneur, tags, { terme = "", classe = "", cliquable = false, max = 0 } = {}) {
-  const t = normaliser(terme);
   const liste = max ? tags.slice(0, max) : tags;
   conteneur.replaceChildren(
     ...liste.map((tag) => {
       const el = creer(cliquable ? "button" : "span", `tag ${classe}`, tag);
-      if (t && normaliser(tag).includes(t)) el.classList.add("trouve");
+      // terme peut contenir plusieurs mots-clés séparés par « / » : chacun est surligné
+      if (terme && correspondTerme(tag, terme)) el.classList.add("trouve");
       if (cliquable) {
         el.type = "button";
         el.title = `Rechercher « ${tag} »`;
