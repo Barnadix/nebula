@@ -7,7 +7,7 @@
 // et redessine la zone principale et le menu quand on change de vue.
 
 // --- État de l'application -----------------------------
-// vue   : "rituels" | "rituel" | "recettes" | "recette" | "inventaire" | "element" | "recherche"
+// vue   : "accueil" (page de départ) | "rituels" | "rituel" | "recettes" | "recette" | "inventaire" | "element" | "recherche"
 //         | "tirage" (créer / modifier un tirage) | "archives" | "tirageFiche" (cartomancie)
 // params: précisions sur la vue, ex. { categorieId: "cat_pierre" } ou { id: "obj_…" }
 const etat = { vue: null, params: {} };
@@ -17,6 +17,8 @@ let numeroRendu = 0;            // sert à ignorer les rendus devenus obsolètes
 
 // Chaque vue est dessinée par une fonction définie dans un autre fichier
 const VUES = {
+  accueil: "afficherAccueil",          // accueil.js
+  parametres: "afficherParametres",    // parametres.js (bouton ⚙ en bas du menu)
   rituels: "afficherRituels",          // fiches.js
   rituel: "afficherFicheRituel",       // fiches.js
   recettes: "afficherRecettes",        // fiches.js
@@ -71,7 +73,7 @@ function naviguer(vue, params = {}, { remplacer = false } = {}) {
 
 function retour() {
   if (!peutQuitterVue()) return Promise.resolve(); // on reste
-  const precedente = historique.pop() ?? { vue: "rituels", params: {} };
+  const precedente = historique.pop() ?? { vue: "accueil", params: {} };
   etat.vue = precedente.vue;
   etat.params = precedente.params;
   if (etat.vue !== "recherche") document.getElementById("recherche").value = "";
@@ -89,6 +91,7 @@ async function rendre() {
   try {
     // Couleurs et dessins des catégories à jour pour toutes les illustrations
     memoriserCategories(await lireTout("categories"));
+    document.getElementById("btn-parametres").classList.toggle("actif", etat.vue === "parametres");
     const nomFonction = VUES[etat.vue];
     if (typeof window[nomFonction] === "function") {
       await window[nomFonction](zone, etat.params);
@@ -430,10 +433,10 @@ async function demarrer() {
   // Le logo ramène à l'accueil et efface l'historique
   document.getElementById("logo").addEventListener("click", () => {
     historique.length = 0;
-    naviguer("rituels");
+    naviguer("accueil");
   });
 
-  await naviguer("rituels");
+  await naviguer("accueil");
   preparerAppHorsLigne(); // sauvegarde.js : service worker + stockage persistant
   demarrerSynchro();      // synchro.js : récupère les nouveautés de l'autre appareil
 }

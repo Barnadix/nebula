@@ -139,13 +139,13 @@ async function importerFichier(fichier) {
   signalerModification(); // la synchro (si active) fusionne avec GitHub
 
   historique.length = 0;
-  await naviguer("rituels");
+  await naviguer("accueil");
   alert("Import terminé.");
 }
 
-// --- État du stockage (bas du menu) -------------------
-async function afficherEtatStockage() {
-  const zone = document.getElementById("etat-stockage");
+// --- État du stockage (page Paramètres → Sauvegarde) ---
+// zone : le paragraphe à remplir (la page peut ne pas être encore affichée)
+async function afficherEtatStockage(zone = document.getElementById("etat-stockage")) {
   if (!zone) return;
   const protege = (await navigator.storage?.persisted?.()) ?? false;
   let texte = protege ? "Données protégées sur cet appareil" : "Données enregistrées sur cet appareil";
@@ -179,10 +179,8 @@ btnInstaller.addEventListener("click", async () => {
 });
 window.addEventListener("appinstalled", () => (btnInstaller.hidden = true));
 
-// --- Boutons Exporter / Importer -----------------------
+// --- Importer : champ fichier caché (boutons dans Paramètres → Sauvegarde) ---
 const inputImport = document.getElementById("input-import");
-document.getElementById("btn-exporter").addEventListener("click", telechargerSauvegarde);
-document.getElementById("btn-importer").addEventListener("click", () => inputImport.click());
 inputImport.addEventListener("change", async () => {
   const fichier = inputImport.files[0];
   inputImport.value = ""; // permet de réimporter le même fichier plus tard

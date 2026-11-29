@@ -395,7 +395,7 @@ document.getElementById("btn-deconnecter-synchro").addEventListener("click", () 
   afficherEtatSynchro();
 });
 document.getElementById("btn-annuler-synchro").addEventListener("click", () => dlgSynchro.close());
-document.getElementById("btn-synchro").addEventListener("click", ouvrirFenetreSynchro);
+// (le bouton « Synchronisation… » est dans Paramètres → Synchronisation)
 document.getElementById("etat-synchro").addEventListener("click", () => {
   if (synchroConfiguree()) synchroniser();
   else ouvrirFenetreSynchro();

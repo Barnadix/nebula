@@ -94,29 +94,24 @@ function grilleFiches(fiches, type, objetsParId, messageVide) {
 // ======================================================
 //  Listes
 // ======================================================
-// Accueil : bannière + tous les rituels
+// Rituels : en-tête simple + tous les rituels (la bannière est passée sur l'Accueil)
 async function afficherRituels(zone) {
   const [rituels, objets] = await Promise.all([lireTout("rituels"), lireTout("objets")]);
   rituels.sort(parNom);
 
-  const banniere = creer("section", "banniere");
-  const texte = creer("div", "banniere-texte");
+  const entete = creer("div", "entete-vue");
+  const textes = creer("div");
+  textes.append(
+    creer("p", "surtitre", "Rituels"),
+    creer("h1", null, "Tous les rituels"),
+    creer("p", "sous-titre", `${rituels.length} rituel${rituels.length > 1 ? "s" : ""}`)
+  );
   const btnNouveau = bouton("Nouveau rituel", "btn-principal", () => ouvrirFormulaireRituel(null));
   btnNouveau.prepend(icone("plus"));
-  texte.append(
-    creer("p", "surtitre", "Grimoire personnel"),
-    creer("h1", null, "Rituels"),
-    creer("p", null, "Vos rituels, leurs ingrédients liés à l'inventaire et leurs étapes, toujours à portée de main."),
-    btnNouveau
-  );
-  banniere.append(illustrationBanniere(), texte);
-
-  const titre = creer("h2", "section-titre", "Tous les rituels");
-  titre.append(creer("span", "compteur", String(rituels.length)));
+  entete.append(textes, btnNouveau);
 
   zone.append(
-    banniere,
-    titre,
+    entete,
     grilleFiches(rituels, "rituel", indexerParId(objets), "Aucun rituel pour l'instant. Créez le premier avec « Nouveau rituel ».")
   );
 }

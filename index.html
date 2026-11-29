@@ -36,18 +36,19 @@
       <!-- Construit par app.js (rubriques, sous-rubriques, compteurs) -->
       <nav id="menu" class="menu"></nav>
 
-      <!-- Sauvegarde et installation (sauvegarde.js) -->
+      <!-- Bas du menu : installation (si possible), état de la synchro + ⚙ Paramètres, mentions.
+           Exporter / Importer / réglages de la synchro sont dans la page Paramètres. -->
       <div class="sidebar-pied">
         <button type="button" id="btn-installer" class="pied-btn pied-installer" hidden>Installer l'app</button>
-        <div class="pied-actions">
-          <button type="button" id="btn-exporter" class="pied-btn" title="Télécharger toute la base dans un fichier .json">Exporter</button>
-          <button type="button" id="btn-importer" class="pied-btn" title="Remplacer la base par celle d'un fichier .json">Importer</button>
-        </div>
         <input type="file" id="input-import" accept=".json,application/json" hidden>
-        <!-- Synchronisation GitHub (synchro.js) -->
-        <button type="button" id="btn-synchro" class="pied-btn pied-synchro">Synchronisation…</button>
-        <button type="button" id="etat-synchro" class="etat-synchro off" title="Cliquer pour synchroniser maintenant">Synchronisation non configurée</button>
-        <p id="etat-stockage">Données enregistrées sur cet appareil</p>
+        <div class="pied-ligne">
+          <!-- Synchronisation GitHub (synchro.js) : un clic = synchroniser maintenant -->
+          <button type="button" id="etat-synchro" class="etat-synchro off" title="Cliquer pour synchroniser maintenant">Synchronisation non configurée</button>
+          <button type="button" id="btn-parametres" class="pied-parametres" title="Paramètres" aria-label="Paramètres">
+            <svg viewBox="0 0 24 24" class="icone" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+          </button>
+        </div>
+        <p id="pied-mentions" class="pied-mentions"></p>
       </div>
     </aside>
 
@@ -237,6 +238,9 @@
   <script src="js/categories.js"></script>
   <script src="js/recherche.js"></script>
   <script src="js/lune.js"></script>
+  <script src="js/calendrier.js"></script>
+  <script src="js/accueil.js"></script>
+  <script src="js/parametres.js"></script>
   <script src="js/sauvegarde.js"></script>
   <script src="js/synchro.js"></script>
   <script src="js/app.js"></script>
