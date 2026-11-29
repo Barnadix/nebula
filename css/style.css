@@ -816,14 +816,14 @@ button.tag:hover { filter: brightness(1.15); }
 }
 .position-image {
   width: 100%;
-  aspect-ratio: 300 / 518;
+  aspect-ratio: 1 / var(--rapport-carte);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   background: var(--fond);
 }
-.position-image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
-.position.renversee .position-image img { transform: rotate(180deg); }
+.position-image .visuel { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+.position.renversee .position-image .visuel { transform: rotate(180deg); }
 .position-nom { font-size: 0.82rem; line-height: 1.25; }
 .position-nom small { display: block; color: var(--danger); font-size: 0.72rem; }
 .position-outils { display: flex; gap: 0.2rem; }
@@ -836,7 +836,7 @@ button.tag:hover { filter: brightness(1.15); }
 /* Emplacement vide « + Ajouter une carte » */
 .position-vide {
   justify-content: center;
-  aspect-ratio: 300 / 518;
+  aspect-ratio: 1 / var(--rapport-carte);
   padding: 0.6rem;
   background: none;
   border: 2px dashed rgba(181, 207, 168, 0.35);
@@ -900,21 +900,21 @@ button.tag:hover { filter: brightness(1.15); }
   line-height: 1.2;
   text-align: center;
 }
-.choix-carte img {
+.choix-carte .visuel {
   width: 100%;
-  aspect-ratio: 300 / 518;
+  aspect-ratio: 1 / var(--rapport-carte);
   object-fit: cover;
   border-radius: 6px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   transition: transform 0.15s, box-shadow 0.15s;
 }
-.choix-carte:hover:not(:disabled) img { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); }
+.choix-carte:hover:not(:disabled) .visuel { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); }
 .choix-carte:hover:not(:disabled) { color: var(--texte); }
 .choix-carte:disabled { cursor: default; }
-.choix-carte:disabled img { opacity: 0.35; }
-.choix-carte.deja img { opacity: 0.3; filter: grayscale(0.6); }
+.choix-carte:disabled .visuel { opacity: 0.35; }
+.choix-carte.deja .visuel { opacity: 0.3; filter: grayscale(0.6); }
 /* Carte posée : au survol, on montre qu'un clic la retire (pastille terracotta) */
-.choix-carte.deja:hover img { transform: none; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
+.choix-carte.deja:hover .visuel { transform: none; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
 .choix-carte.deja:hover .choix-position { background: var(--danger); }
 .choix-position {
   position: absolute;
@@ -984,14 +984,14 @@ button.tag:hover { filter: brightness(1.15); }
 .mini-cartes { display: flex; gap: 0.3rem; flex-wrap: wrap; margin: 0.15rem 0 0.1rem; }
 .mini-carte {
   width: 34px;
-  aspect-ratio: 300 / 518;
+  aspect-ratio: 1 / var(--rapport-carte);
   border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   background: var(--fond);
 }
-.mini-carte img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mini-carte.renversee img { transform: rotate(180deg); }
+.mini-carte .visuel { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mini-carte.renversee .visuel { transform: rotate(180deg); }
 
 /* Fiche d'un tirage */
 .fiche-tirage { max-width: 980px; }
@@ -1010,6 +1010,40 @@ button.tag:hover { filter: brightness(1.15); }
   box-shadow: none;
 }
 .position-absente .position-nom { color: var(--texte-pale); font-style: italic; }
+
+/* Format des cartes (hauteur / largeur) : Rider-Waite par défaut ; le code le
+   remplace par celui du jeu sur chaque zone de cartes (Belline : 98 / 63). */
+:root { --rapport-carte: 1.7267; }
+
+/* Carte DESSINÉE par l'app (jeu sans images, ex. Belline) : symbole + nom.
+   (Deux classes : plus fort que « .position-image .visuel { display: block } ».) */
+.visuel.carte-dessinee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 8% 6%;
+  container-type: inline-size;   /* les tailles de texte suivent la largeur de la carte */
+  background:
+    radial-gradient(circle at 50% 38%, rgba(181, 207, 168, 0.22), transparent 62%),
+    linear-gradient(160deg, #e9dcc4, #cdb995);
+  border: 2px solid #8a7458;
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+  outline-offset: -6px;
+  border-radius: 6px;
+  color: #3b2f25;
+  text-align: center;
+  overflow: hidden;
+}
+.carte-dessinee-symbole { font-size: 34cqi; line-height: 1; color: #5f7a55; }
+.carte-dessinee-nom { font-family: var(--police-titre); font-size: 13cqi; line-height: 1.15; overflow-wrap: anywhere; }
+.carte-dessinee-famille { font-size: 9cqi; letter-spacing: 0.08em; text-transform: uppercase; color: #7a6650; }
+.carte-bleue { background: linear-gradient(160deg, #b9c9dc, #7f98b5); border-color: #4f6684; }
+.carte-bleue .carte-dessinee-symbole { color: #2f4766; }
+/* Miniatures (34 px) : seul le symbole reste lisible */
+.mini-carte .carte-dessinee-nom, .mini-carte .carte-dessinee-famille { display: none; }
+.mini-carte .visuel.carte-dessinee { padding: 0; border-width: 1px; outline: none; }
 
 /* Modèles de tirage (3 cartes, croix…) : grille colonnes × lignes, centrée.
    Largeur limitée (≈ 170 px par colonne) pour que les cartes ne deviennent pas géantes.
@@ -1037,8 +1071,8 @@ button.tag:hover { filter: brightness(1.15); }
   width: 95%;
   /* Centrée sur l'image de la carte 1 (haute de 1,727 × sa largeur). Une marge en %
      se calcule sur la LARGEUR : (1,727 − 0,55) / 2 ≈ 58,8 %. */
-  margin-top: 58.8%;
-  aspect-ratio: 518 / 300;   /* une carte couchée */
+  margin-top: calc((var(--rapport-carte) - 0.95 / var(--rapport-carte)) / 2 * 100%);
+  aspect-ratio: var(--rapport-carte);   /* une carte couchée */
   display: block;
   padding: 0;
 }
@@ -1046,7 +1080,7 @@ button.tag:hover { filter: brightness(1.15); }
 .position.croisee .position-image {
   position: absolute;
   left: 50%; top: 50%;
-  width: 57.9%;              /* 300 / 518 : une fois tournée, elle remplit la case couchée */
+  width: calc(100% / var(--rapport-carte));   /* une fois tournée, elle remplit la case couchée */
   transform: translate(-50%, -50%) rotate(90deg);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
 }

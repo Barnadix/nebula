@@ -54,8 +54,9 @@ const FICHIERS = [
   "icones/icone-192.png",
   "icones/icone-512.png",
   "icones/icone-maskable-512.png",
-  // Les 78 cartes de chaque jeu de tarot (≈ 4,4 Mo pour le Rider-Waite-Smith), pour les tirages hors ligne
-  ...Object.values(JEUX_TAROT).flatMap((jeu) => jeu.cartes.map((c) => c.image)),
+  // Les images des cartes de chaque jeu (≈ 4,4 Mo pour le Rider-Waite-Smith), pour les tirages hors ligne
+  // (les cartes sans image, dessinées par l'app, n'ont rien à mettre en copie)
+  ...Object.values(JEUX_TAROT).flatMap((jeu) => jeu.cartes.map((c) => c.image)).filter(Boolean),
 ];
 
 // Installation : on remplit le cache avec des copies FRAÎCHES du serveur

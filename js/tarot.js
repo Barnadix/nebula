@@ -62,12 +62,62 @@ function cartesRWS() {
   return cartes.map((c) => ({ ...c, image: `tarot/rws/${c.id}.jpg` }));
 }
 
+// --- Oracle de Belline ---------------------------------
+// Dessins du Mage Edmond (Jules Billaudot, vers 1845, †1881), publiés par
+// Marcel Belline (Grimaud, 1961). 53 cartes : 4 cartes maîtresses sans planète,
+// puis 7 planètes de 7 cartes. Liste validée par Raphaël le 29.11.2026.
+// Pas de cartes renversées dans ce jeu.
+// Images : scans à plat du jeu Grimaud (reproduction des dessins d'Edmond, domaine
+// public), récupérés sur oraclenova.app à la demande de Raphaël (29.11.2026),
+// réduits à 300 px de large (JPEG qualité 70, ≈ 30 Ko par carte), dossier tarot/belline/.
+// Une carte avec image: null serait dessinée par l'app (symbole + nom).
+const FAMILLES_BELLINE = [
+  { id: "maitresses", nom: "Maîtresses", symbole: "✦", prefixe: "mai",
+    cartes: ["La Carte bleue", "La Destinée", "L'Étoile de l'Homme", "L'Étoile de la Femme"] },
+  { id: "soleil", nom: "Soleil", symbole: "☉", prefixe: "sol",
+    cartes: ["La Nativité", "La Réussite", "L'Élévation", "Les Honneurs", "La Pensée", "La Campagne", "Les Présents"] },
+  { id: "lune", nom: "Lune", symbole: "☽", prefixe: "lun",
+    cartes: ["La Trahison", "Le Départ", "L'Inconstance", "La Découverte", "L'Eau", "Les Pénates", "La Maladie"] },
+  { id: "mercure", nom: "Mercure", symbole: "☿", prefixe: "mer",
+    cartes: ["Le Changement", "L'Argent", "L'Intelligence", "Le Vol-Perte", "Les Entreprises", "Le Trafic", "La Nouvelle"] },
+  { id: "venus", nom: "Vénus", symbole: "♀", prefixe: "ven",
+    cartes: ["Les Plaisirs", "La Paix", "L'Union", "La Famille", "L'Amour", "La Table", "Les Passions"] },
+  { id: "mars", nom: "Mars", symbole: "♂", prefixe: "mar",
+    cartes: ["La Méchanceté", "Le Procès", "Le Despotisme", "Les Ennemis", "Les Pourparlers", "Le Feu", "L'Accident"] },
+  { id: "jupiter", nom: "Jupiter", symbole: "♃", prefixe: "jup",
+    cartes: ["L'Appui", "La Beauté", "L'Héritage", "La Sagesse", "La Renommée", "Le Hasard", "Le Bonheur"] },
+  { id: "saturne", nom: "Saturne", symbole: "♄", prefixe: "sat",
+    cartes: ["L'Infortune", "La Stérilité", "La Fatalité", "La Grâce", "La Ruine", "Le Retard", "Le Cloître"] },
+];
+
+// Identifiants : "bel-sol-1" (Soleil, 1ʳᵉ carte)… "bel-mai-1" = la Carte bleue
+function cartesBelline() {
+  return FAMILLES_BELLINE.flatMap((f) =>
+    f.cartes.map((nom, i) => {
+      const id = `bel-${f.prefixe}-${i + 1}`;
+      return { id, nom, famille: f.id, symbole: f.symbole, image: `tarot/belline/${id}.jpg` };
+    })
+  );
+}
+
 const JEUX_TAROT = {
   rws: {
     id: "rws",
     nom: "Rider-Waite-Smith (1909)",
     credit: "Illustrations de Pamela Colman Smith, 1909 · domaine public · numérisations Wikimedia Commons",
+    familles: FAMILLES_TAROT,
+    renversable: true,
+    rapport: 518 / 300,      // hauteur / largeur des cartes
     cartes: cartesRWS(),
+  },
+  belline: {
+    id: "belline",
+    nom: "Oracle de Belline",
+    credit: "Dessins du Mage Edmond (vers 1845, domaine public) · édition Marcel Belline (Grimaud, 1961)",
+    familles: FAMILLES_BELLINE,
+    renversable: false,      // toutes les cartes à l'endroit
+    rapport: 1161 / 720,     // proportions des scans (carte entière, bordure comprise)
+    cartes: cartesBelline(),
   },
 };
 
@@ -238,7 +288,8 @@ function nettoyerTirage(t) {
   const cartes = placerCartes(
     (Array.isArray(t.cartes) ? t.cartes : [])
       .filter((c) => c && carteTarot(jeu, c.carteId) && !vues.has(c.carteId) && vues.add(c.carteId))
-      .map((c) => ({ carteId: c.carteId, renversee: c.renversee === true, position: c.position })),
+      // Jeu non renversable (Belline) : toujours à l'endroit, même si une donnée dit le contraire
+      .map((c) => ({ carteId: c.carteId, renversee: JEUX_TAROT[jeu].renversable && c.renversee === true, position: c.position })),
     maxCartesTirage(typeTirage)
   );
   const propre = {

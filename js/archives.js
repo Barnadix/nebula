@@ -57,16 +57,13 @@ function tiragePasseFiltres(t, f) {
 // ======================================================
 function miniCartesTirage(t) {
   const rangee = creer("div", "mini-cartes");
+  appliquerFormat(rangee, JEUX_TAROT[t.jeu]);
   for (const pose of t.cartes) {
     const carte = carteTarot(t.jeu, pose.carteId);
     if (!carte) continue;
     const vignette = creer("span", "mini-carte" + (pose.renversee ? " renversee" : ""));
     vignette.title = `${pose.position}. ${carte.nom}${pose.renversee ? " (renversée)" : ""}`;
-    const img = creer("img");
-    img.src = carte.image;
-    img.alt = "";
-    img.loading = "lazy";
-    vignette.append(img);
+    vignette.append(imageCarte(carte, { decorative: true }));
     rangee.append(vignette);
   }
   return rangee;
@@ -313,10 +310,12 @@ function dispositionTirage(t) {
   if (type?.positions) {
     const conteneur = creer("div", "disposition disposition-modele");
     remplirModele(conteneur, type, intitulesTirage(t.typeTirage, t.intitules), (p) => figureCarte(t, p, parPosition.get(p)));
+    appliquerFormat(conteneur, JEUX_TAROT[t.jeu]);
     return conteneur;
   }
 
   const conteneur = creer("div", "disposition disposition-libre");
+  appliquerFormat(conteneur, JEUX_TAROT[t.jeu]);
   const derniere = Math.max(0, ...t.cartes.map((c) => c.position));
   for (let p = 1; p <= derniere; p++) conteneur.append(figureCarte(t, p, parPosition.get(p)));
   return conteneur;
@@ -328,12 +327,7 @@ function figureCarte(t, p, pose) {
   const bloc = creer("figure", "position" + (pose?.renversee ? " renversee" : "") + (carte ? "" : " position-absente"));
   bloc.append(creer("span", "position-numero", String(p)));
   const image = creer("div", "position-image");
-  if (carte) {
-    const img = creer("img");
-    img.src = carte.image;
-    img.alt = carte.nom + (pose.renversee ? " (renversée)" : "");
-    image.append(img);
-  }
+  if (carte) image.append(imageCarte(carte, { renversee: pose.renversee }));
   const legende = creer("figcaption", "position-nom", carte ? carte.nom : "Position libre");
   if (pose?.renversee) legende.append(creer("small", null, "renversée"));
   bloc.append(image, legende);

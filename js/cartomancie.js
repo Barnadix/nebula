@@ -297,6 +297,7 @@ function dessinerCartesTirage(titre = null) {
     const intitules = intitulesEdition(t);
     const libre = premierePositionLibre(t.cartes, max);
     zone.className = "tirage-cartes disposition-modele";
+    appliquerFormat(zone, JEUX_TAROT[t.jeu]);
     remplirModele(zone, type, intitules, (p) =>
       parPosition.has(p)
         ? blocCartePosee(parPosition.get(p))
@@ -305,6 +306,7 @@ function dessinerCartesTirage(titre = null) {
   }
   zone.className = "tirage-cartes";
   zone.removeAttribute("style");
+  appliquerFormat(zone, JEUX_TAROT[t.jeu]);
 
   // On parcourt les positions 1 → dernière occupée : une position sans carte
   // (carte retirée) s'affiche comme une PLACE LIBRE, qu'on peut toucher.
@@ -319,6 +321,39 @@ function dessinerCartesTirage(titre = null) {
     elements.push(emplacementLibre(libre, t.cartes.length ? "Ajouter une carte" : "Choisir la 1ʳᵉ carte"));
   }
   zone.replaceChildren(...elements);
+}
+
+// --- Visuel d'une carte (partagé avec les Archives) ---
+// L'image du jeu si elle existe, sinon une carte DESSINÉE par l'app : symbole
+// de la famille (planète du Belline) + nom. Classe commune « visuel » pour le CSS.
+function imageCarte(carte, { decorative = false, renversee = false } = {}) {
+  const texteAlt = decorative ? "" : carte.nom + (renversee ? " (renversée)" : "");
+  if (carte.image) {
+    const img = creer("img", "visuel");
+    img.src = carte.image;
+    img.alt = texteAlt;
+    img.loading = "lazy";
+    return img;
+  }
+  const famille = Object.values(JEUX_TAROT).flatMap((j) => j.familles).find((f) => f.id === carte.famille);
+  const dessin = creer("div", "visuel carte-dessinee" + (carte.id === "bel-mai-1" ? " carte-bleue" : ""));
+  if (decorative) dessin.setAttribute("aria-hidden", "true");
+  else {
+    dessin.setAttribute("role", "img");
+    dessin.setAttribute("aria-label", texteAlt);
+  }
+  dessin.append(
+    creer("span", "carte-dessinee-symbole", carte.symbole ?? famille?.symbole ?? "✦"),
+    creer("span", "carte-dessinee-nom", carte.nom),
+    creer("span", "carte-dessinee-famille", famille?.nom ?? "")
+  );
+  return dessin;
+}
+
+// Format des cartes du jeu (hauteur / largeur) sur une zone : toutes les cartes
+// et places libres qu'elle contient prennent ces proportions (CSS --rapport-carte)
+function appliquerFormat(zone, jeu) {
+  zone.style.setProperty("--rapport-carte", String(jeu?.rapport ?? JEUX_TAROT.rws.rapport));
 }
 
 // --- Modèles de tirage (partagé avec la fiche des Archives) ---
@@ -391,25 +426,22 @@ function blocCartePosee(pose) {
 
   const numero = creer("span", "position-numero", String(pose.position));
   const image = creer("div", "position-image");
-  const img = creer("img");
-  img.src = carte.image;
-  img.alt = carte.nom + (pose.renversee ? " (renversée)" : "");
-  image.append(img);
+  image.append(imageCarte(carte, { renversee: pose.renversee }));
 
   const nom = creer("span", "position-nom", carte.nom);
   if (pose.renversee) nom.append(creer("small", null, "renversée"));
 
-  // Deux outils : renverser, retirer. Retirer laisse la place libre :
-  // les autres cartes gardent leur position.
+  // Outils : renverser (seulement si le jeu le permet), retirer. Retirer laisse
+  // la place libre : les autres cartes gardent leur position.
   const outils = creer("div", "position-outils");
-  outils.append(
-    boutonOutil("renverser", pose.renversee ? "Remettre à l'endroit" : "Renverser la carte", false, () => {
+  if (JEUX_TAROT[edition.tirage.jeu].renversable) {
+    outils.append(boutonOutil("renverser", pose.renversee ? "Remettre à l'endroit" : "Renverser la carte", false, () => {
       pose.renversee = !pose.renversee;
       marquerModifie();
       dessinerCartesTirage();
-    }),
-    boutonOutil("croix", "Retirer la carte", false, () => retirerCarte(pose.carteId))
-  );
+    }));
+  }
+  outils.append(boutonOutil("croix", "Retirer la carte", false, () => retirerCarte(pose.carteId)));
 
   bloc.append(numero, image, nom, outils);
   return bloc;
@@ -454,18 +486,12 @@ function creerFenetreCartes() {
   const termine = bouton("Terminé", "btn-principal", () => dlgCartes.close());
   ligne.append(titre, compteur, creer("span", "espace"), termine);
 
+  // Les onglets dépendent du jeu (familles du tarot, planètes du Belline) :
+  // ils sont (re)construits à chaque ouverture par remplirOngletsCartes()
   const filtres = creer("div", "choix-filtres");
-  for (const f of [{ id: "tous", nom: "Toutes" }, ...FAMILLES_TAROT]) {
-    const b = bouton(f.nom, "filtre", () => {
-      filtreFamille = f.id;
-      remplirGrilleCartes();
-    });
-    b.dataset.famille = f.id;
-    filtres.append(b);
-  }
   const recherche = creer("input", "choix-recherche");
   recherche.type = "search";
-  recherche.placeholder = "Chercher une carte (ex. lune, reine…)";
+  recherche.placeholder = "Chercher une carte par son nom…";
   recherche.autocomplete = "off";
   recherche.addEventListener("input", remplirGrilleCartes);
 
@@ -479,9 +505,28 @@ function creerFenetreCartes() {
   document.body.append(dlgCartes);
 }
 
+// Un onglet par famille du jeu en cours (+ « Toutes »)
+let ongletsDuJeu = null; // jeu pour lequel les onglets sont construits
+function remplirOngletsCartes() {
+  const jeu = JEUX_TAROT[edition.tirage.jeu];
+  if (ongletsDuJeu === jeu.id) return;
+  ongletsDuJeu = jeu.id;
+  filtreFamille = "tous"; // changement de jeu : on repart de « Toutes »
+  const filtres = dlgCartes.querySelector(".choix-filtres");
+  filtres.replaceChildren(...[{ id: "tous", nom: "Toutes" }, ...jeu.familles].map((f) => {
+    const b = bouton(f.symbole ? `${f.symbole} ${f.nom}` : f.nom, "filtre", () => {
+      filtreFamille = f.id;
+      remplirGrilleCartes();
+    });
+    b.dataset.famille = f.id;
+    return b;
+  }));
+}
+
 function ouvrirChoixCartes() {
   if (!dlgCartes) creerFenetreCartes();
   dlgCartes.querySelector(".choix-recherche").value = "";
+  remplirOngletsCartes();
   remplirGrilleCartes();
   dlgCartes.showModal();
   dlgCartes.scrollTop = 0;
@@ -507,6 +552,7 @@ function remplirGrilleCartes() {
     (c) => (filtreFamille === "tous" || c.famille === filtreFamille) && (!texte || normaliser(c.nom).includes(texte))
   );
   const grille = dlgCartes.querySelector(".choix-grille");
+  appliquerFormat(grille, jeu);
   if (!cartes.length) {
     grille.replaceChildren(creer("p", "vide", "Aucune carte ne correspond."));
     return;
@@ -515,11 +561,7 @@ function remplirGrilleCartes() {
     ...cartes.map((c) => {
       const b = creer("button", "choix-carte");
       b.type = "button";
-      const img = creer("img");
-      img.src = c.image;
-      img.alt = "";
-      img.loading = "lazy";
-      b.append(img, creer("span", null, c.nom));
+      b.append(imageCarte(c, { decorative: true }), creer("span", null, c.nom));
       const position = positions.get(c.id);
       if (position) {
         // Carte déjà posée : grisée avec son numéro, mais TOUCHABLE pour la retirer
